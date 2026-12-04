@@ -5,6 +5,8 @@ import AuthPage from './pages/Auth';
 import Pending from './pages/Pending';
 import Home from './pages/Home';
 import Approvals from './pages/Approvals';
+import News from './pages/News';
+import Teams from './pages/Teams';
 
 function Shell() {
   const { isAdmin } = useAuth();
@@ -14,12 +16,16 @@ function Shell() {
       <main className="main">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/news" element={<News />} />
+          {isAdmin && <Route path="/teams" element={<Teams />} />}
           {isAdmin && <Route path="/approvals" element={<Approvals />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
       <nav className="nav" aria-label="Main">
         <NavLink to="/" end>Home</NavLink>
+        <NavLink to="/news">News</NavLink>
+        {isAdmin && <NavLink to="/teams">Teams</NavLink>}
         {isAdmin && <NavLink to="/approvals">People</NavLink>}
       </nav>
     </div>
