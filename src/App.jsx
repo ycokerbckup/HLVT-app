@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate, NavLink } from 'react-router-dom';
 import { useAuth } from './auth';
-import { APP_ENV } from './supabase';
+import { APP_ENV, configured } from './supabase';
 import AuthPage from './pages/Auth';
 import Pending from './pages/Pending';
 import Home from './pages/Home';
@@ -28,6 +28,13 @@ function Shell() {
 
 export default function App() {
   const { session, profile, loading, signOut } = useAuth();
+  if (!configured)
+    return (
+      <div className="center card">
+        <h1>Setup needed</h1>
+        <p>This build is missing its connection settings. Add the environment variables in Vercel, then redeploy.</p>
+      </div>
+    );
   if (loading) return <div className="center"><div className="spinner" aria-label="Loading" /></div>;
   if (!session) return <AuthPage />;
   if (!profile) return <div className="center"><div className="spinner" aria-label="Loading" /></div>;
