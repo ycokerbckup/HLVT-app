@@ -113,7 +113,7 @@ export default function News() {
           <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Cancel</button>
         </form>
       )}
-      <label className="inline">Since
+      <label className="inline">Posted since
         <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0); }} />
       </label>
       {msg && <p className="msg" role="alert">{msg}</p>}

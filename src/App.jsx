@@ -7,6 +7,7 @@ import Home from './pages/Home';
 import Approvals from './pages/Approvals';
 import News from './pages/News';
 import Teams from './pages/Teams';
+import Calendar from './pages/Calendar';
 
 function Shell() {
   const { isAdmin } = useAuth();
@@ -17,6 +18,7 @@ function Shell() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/news" element={<News />} />
+          <Route path="/calendar" element={<Calendar />} />
           {isAdmin && <Route path="/teams" element={<Teams />} />}
           {isAdmin && <Route path="/approvals" element={<Approvals />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
@@ -25,6 +27,7 @@ function Shell() {
       <nav className="nav" aria-label="Main">
         <NavLink to="/" end>Home</NavLink>
         <NavLink to="/news">News</NavLink>
+        <NavLink to="/calendar">Events</NavLink>
         {isAdmin && <NavLink to="/teams">Teams</NavLink>}
         {isAdmin && <NavLink to="/approvals">People</NavLink>}
       </nav>
