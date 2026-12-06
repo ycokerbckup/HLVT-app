@@ -4,7 +4,7 @@ import { friendly } from '../errors';
 import { useAuth } from '../auth';
 import PageHead from '../components/PageHead';
 import Sheet from '../components/Sheet';
-import { IconChevron, IconPlus, IconGear } from '../components/icons';
+import { IconChevron, IconPlus, IconPin } from '../components/icons';
 import EventForm from '../calendar/EventForm';
 import Settings from '../calendar/Settings';
 import { TYPES, REMIND, ymd, fmtTime, fmtDay } from '../calendar/lib';
@@ -101,13 +101,13 @@ export default function Calendar() {
 
   const actions = (
     <div className="head-actions">
-      {isAdmin && <button className="icon-btn" aria-label="Venues and weekly events" onClick={() => setSettings(true)}><IconGear /></button>}
+      {isAdmin && <button className="btn sm ghost" aria-label="Venues and weekly events" onClick={() => setSettings(true)}><IconPin /> Venues</button>}
       {canPost && <button className="btn sm" onClick={() => setForm({})}><IconPlus /> New</button>}
     </div>
   );
 
   return (
-    <section>
+    <section className="stack">
       <PageHead eyebrow="Schedule" title="Calendar" action={actions} />
 
       <div className="cal-bar">

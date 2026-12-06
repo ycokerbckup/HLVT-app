@@ -7,3 +7,4 @@ export const IconPeople = () => <svg {...P}><circle cx="12" cy="8" r="3.2" /><pa
 export const IconGear = () => <svg {...P}><circle cx="12" cy="12" r="3" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" /></svg>;
 export const IconChevron = ({ dir = 'right' }) => <svg {...P} style={{ transform: `rotate(${{ right: 0, left: 180, down: 90, up: -90 }[dir]}deg)` }}><path d="M9 5l7 7-7 7" /></svg>;
 export const IconPlus = () => <svg {...P}><path d="M12 5v14M5 12h14" /></svg>;
+export const IconPin = () => <svg {...P}><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></svg>;

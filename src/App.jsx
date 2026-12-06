@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Routes, Route, Navigate, NavLink } from 'react-router-dom';
 import { useAuth, ROLE_LABEL } from './auth';
 import { APP_ENV, configured } from './supabase';
+import { getTheme, setTheme } from './theme';
 import AuthPage from './pages/Auth';
 import Pending from './pages/Pending';
 import Home from './pages/Home';
@@ -19,6 +20,7 @@ function Loading() {
 function Shell() {
   const { isAdmin, profile, signOut } = useAuth();
   const [acct, setAcct] = useState(false);
+  const [theme, setThemeState] = useState(getTheme());
   const initials = (profile.full_name || profile.email || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   return (
     <div className="shell">
@@ -51,6 +53,14 @@ function Shell() {
             <p className="hint">{profile.email}</p>
           </div>
           <div className="meta"><span className="chip">{ROLE_LABEL[profile.role]}</span></div>
+          <div>
+            <p className="label">Appearance</p>
+            <div className="seg" role="group" aria-label="Appearance">
+              {[['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(([k, v]) => (
+                <button key={k} type="button" className={theme === k ? 'pill on' : 'pill'} aria-pressed={theme === k} onClick={() => { setTheme(k); setThemeState(k); }}>{v}</button>
+              ))}
+            </div>
+          </div>
           <button className="btn ghost" onClick={signOut}>Sign out</button>
         </div>
       </Sheet>
