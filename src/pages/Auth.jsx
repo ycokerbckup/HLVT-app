@@ -11,27 +11,22 @@ export default function AuthPage() {
 
   async function submit(e) {
     e.preventDefault();
-    setBusy(true);
-    setMsg('');
+    setBusy(true); setMsg('');
     try {
       if (mode === 'signup') {
-        if (form.full_name.trim().length < 2) throw new Error('Enter your full name.');
+        if (form.full_name.trim().length < 2) throw Object.assign(new Error('Enter your full name.'), { plain: true });
         const { data, error } = await supabase.auth.signUp({
-          email: form.email.trim(),
-          password: form.password,
+          email: form.email.trim(), password: form.password,
           options: { data: { full_name: form.full_name.trim(), phone: form.phone.trim() } },
         });
         if (error) throw error;
         if (!data.session) setMsg('Account created. Check your email to confirm, then sign in.');
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: form.email.trim(),
-          password: form.password,
-        });
+        const { error } = await supabase.auth.signInWithPassword({ email: form.email.trim(), password: form.password });
         if (error) throw error;
       }
     } catch (err) {
-      setMsg(friendly(err));
+      setMsg(err.plain ? err.message : friendly(err));
     } finally {
       setBusy(false);
     }
@@ -39,9 +34,11 @@ export default function AuthPage() {
 
   return (
     <div className="auth">
-      <div className="brand">HLVT</div>
-      <p className="tag">Harvesters Lekki Videography Team</p>
-      <form className="card" onSubmit={submit}>
+      <div className="auth-brand">
+        <div className="brand">HLVT</div>
+        <p className="tag">Harvesters Lekki Videography Team</p>
+      </div>
+      <form className="card stack" onSubmit={submit}>
         <h1>{mode === 'signin' ? 'Welcome back' : 'Join the team'}</h1>
         {mode === 'signup' && (
           <>
