@@ -9,6 +9,15 @@ const MAP = [
   [/failed to fetch|network|load failed/i, 'No connection. Check your internet and try again.'],
   [/not_allowed|permission denied|row-level security/i, 'You do not have permission to do that.'],
   [/assimilation_members_cannot_join_teams/i, 'Promote this member before adding them to a team.'],
+  [/roster_person_inactive/i, 'That person is not active yet. Approve their account first.'],
+  [/roster_needs_service/i, 'Pick at least one service for this person.'],
+  [/roster_bad_service/i, 'That service is not part of this event.'],
+  [/duplicate key.*roster|roster_assignments_event_id_profile_id_key/i, 'That person is already on this roster.'],
+  [/cover_past/i, 'This event has already started.'],
+  [/cover_taken/i, 'Someone has already sorted this one.'],
+  [/cover_own/i, 'You cannot cover your own slot.'],
+  [/cover_already_on/i, 'You are already on this roster. Ask a lead to adjust it.'],
+  [/cover_one_open_idx|cover_requests.*duplicate/i, 'You already asked for cover on this one.'],
 ];
 
 export function friendly(err) {

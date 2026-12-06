@@ -11,7 +11,7 @@ import News from './pages/News';
 import Teams from './pages/Teams';
 import Calendar from './pages/Calendar';
 import Sheet from './components/Sheet';
-import { IconHome, IconNews, IconCalendar, IconTeams, IconPeople } from './components/icons';
+import { IconHome, IconNews, IconCalendar, IconTeams, IconPeople, IconMonitor, IconSun, IconMoon } from './components/icons';
 
 function Loading() {
   return <div className="center"><div className="spinner" role="status" aria-label="Loading" /></div>;
@@ -53,15 +53,14 @@ function Shell() {
             <p className="hint">{profile.email}</p>
           </div>
           <div className="meta"><span className="chip">{ROLE_LABEL[profile.role]}</span></div>
-          <div>
-            <p className="label">Appearance</p>
+          <div className="between">
             <div className="seg" role="group" aria-label="Appearance">
-              {[['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(([k, v]) => (
-                <button key={k} type="button" className={theme === k ? 'pill on' : 'pill'} aria-pressed={theme === k} onClick={() => { setTheme(k); setThemeState(k); }}>{v}</button>
+              {[['system', 'Match device', <IconMonitor />], ['light', 'Light', <IconSun />], ['dark', 'Dark', <IconMoon />]].map(([k, v, ic]) => (
+                <button key={k} type="button" aria-label={v} title={v} aria-pressed={theme === k} onClick={() => { setTheme(k); setThemeState(k); }}>{ic}</button>
               ))}
             </div>
+            <button className="link-btn" onClick={signOut}>Sign out</button>
           </div>
-          <button className="btn ghost" onClick={signOut}>Sign out</button>
         </div>
       </Sheet>
     </div>

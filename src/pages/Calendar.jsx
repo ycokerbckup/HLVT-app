@@ -4,7 +4,8 @@ import { friendly } from '../errors';
 import { useAuth } from '../auth';
 import PageHead from '../components/PageHead';
 import Sheet from '../components/Sheet';
-import { IconChevron, IconPlus, IconPin } from '../components/icons';
+import { IconChevron, IconPlus, IconGear, IconEdit, IconTrash } from '../components/icons';
+import Roster from '../calendar/Roster';
 import EventForm from '../calendar/EventForm';
 import Settings from '../calendar/Settings';
 import { TYPES, REMIND, ymd, fmtTime, fmtDay } from '../calendar/lib';
@@ -99,22 +100,25 @@ export default function Calendar() {
     load();
   }
 
-  const actions = (
+  const actions = isAdmin && (
     <div className="head-actions">
-      {isAdmin && <button className="btn sm ghost" aria-label="Venues and weekly events" onClick={() => setSettings(true)}><IconPin /> Venues</button>}
-      {canPost && <button className="btn sm" onClick={() => setForm({})}><IconPlus /> New</button>}
+      <button className="icon-btn" aria-label="Settings" title="Settings" onClick={() => setSettings(true)}><IconGear /></button>
     </div>
   );
+  const onThisMonth = cursor.getFullYear() === new Date().getFullYear() && cursor.getMonth() === new Date().getMonth();
 
   return (
     <section className="stack">
       <PageHead eyebrow="Schedule" title="Calendar" action={actions} />
 
+      <div className="group plain">
       <div className="cal-bar">
         <button className="icon-btn" aria-label="Previous month" onClick={() => goMonth(-1)}><IconChevron dir="left" /></button>
-        <h2 className="cal-title">{cursor.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</h2>
+        <h2 className="cal-title">
+          {cursor.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}
+          {!onThisMonth && <button className="link-btn" onClick={goToday}>Today</button>}
+        </h2>
         <button className="icon-btn" aria-label="Next month" onClick={() => goMonth(1)}><IconChevron /></button>
-        <button className="btn sm ghost" onClick={goToday}>Today</button>
       </div>
 
       <div className="cal" role="grid" aria-label="Month">
@@ -134,28 +138,38 @@ export default function Calendar() {
           );
         })}
       </div>
+      </div>
 
       {msg && <p className="msg" role="alert">{msg}</p>}
 
       <h2 className="agenda-title">{new Date(`${selected}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
-      {dayEvents.length === 0 && <p className="hint">Nothing scheduled.</p>}
-      <div className="agenda">
-        {dayEvents.map((ev) => (
-          <button key={ev.id} className="agenda-row" onClick={() => setOpenId(ev.id)}>
-            <span className="agenda-main">
-              <strong>{ev.title}</strong>
-              <span className="hint">
-                {ev.sessions.length > 0 ? `${ev.sessions.length} service${ev.sessions.length > 1 ? 's' : ''}` : fmtTime(ev.starts_at)}
-                {ev.venue ? ` · ${ev.venue}` : ''}
+      {dayEvents.length === 0 && <p className="empty">Nothing scheduled.</p>}
+      {dayEvents.length > 0 && (
+        <div className="group">
+          {dayEvents.map((ev) => (
+            <button key={ev.id} className="item pad" onClick={() => setOpenId(ev.id)}>
+              <span className="item-main">
+                <strong>{ev.title}</strong>
+                <span className="hint">
+                  {ev.sessions.length > 0 ? `${ev.sessions.length} service${ev.sessions.length > 1 ? 's' : ''}` : fmtTime(ev.starts_at)}
+                  {ev.venue ? ` · ${ev.venue}` : ''}
+                </span>
               </span>
-            </span>
-            <span className="chip">{ev.team ? ev.team.name : TYPES[ev.type]}</span>
-            <IconChevron />
-          </button>
-        ))}
-      </div>
+              <span className="chip">{ev.team ? ev.team.name : TYPES[ev.type]}</span>
+              <IconChevron />
+            </button>
+          ))}
+        </div>
+      )}
+      {canPost && <button className="fab" aria-label="New event" onClick={() => setForm({})}><IconPlus /></button>}
 
-      <Sheet open={!!open} onClose={() => setOpenId(null)} title={open?.title || ''}>
+      <Sheet open={!!open} onClose={() => setOpenId(null)} title={open?.title || ''}
+        actions={open && mayManage(open) && (
+          <>
+            <button className="icon-btn" aria-label="Edit event" onClick={() => { setForm({ event: open }); setOpenId(null); }}><IconEdit /></button>
+            <button className="icon-btn danger" aria-label="Delete event" onClick={() => remove(open)}><IconTrash /></button>
+          </>
+        )}>
         {open && (
           <div className="stack">
             <div className="meta">
@@ -165,22 +179,22 @@ export default function Calendar() {
             <p className="detail-day">{fmtDay(open.starts_at)}{open.sessions.length === 0 && ` · ${fmtTime(open.starts_at)}${open.ends_at ? ` to ${fmtTime(open.ends_at)}` : ''}`}</p>
             {open.call_at && open.sessions.length === 0 && <p className="hint"><strong>Call time {fmtTime(open.call_at)}</strong></p>}
             {open.venue && (
-              <p>
-                {open.venue}
-                {open.lat != null && (
-                  <> · <a className="maplink" href={`https://www.google.com/maps?q=${open.lat},${open.lng}`} target="_blank" rel="noreferrer">Open in Maps</a></>
-                )}
-              </p>
+              <div>
+                <p>{open.venue}</p>
+                {open.lat != null && <a className="link-btn" href={`https://www.google.com/maps?q=${open.lat},${open.lng}`} target="_blank" rel="noreferrer" style={{ paddingLeft: 0 }}>Open in Maps</a>}
+              </div>
             )}
             {open.sessions.length > 0 && (
-              <div className="list">
+              <div className="stack">
                 <p className="label">Services</p>
-                {open.sessions.map((s) => (
-                  <div className="list-row" key={s.no}>
-                    <strong>{s.label}</strong>
-                    <span className="hint">{s.call_at ? `Call ${fmtTime(s.call_at)} · ` : ''}Starts {fmtTime(s.starts_at)}</span>
-                  </div>
-                ))}
+                <div className="group">
+                  {open.sessions.map((s) => (
+                    <div className="item static" key={s.no}>
+                      <strong className="grow">{s.label}</strong>
+                      <span className="hint">{s.call_at ? `Call ${fmtTime(s.call_at)} · ` : ''}Starts {fmtTime(s.starts_at)}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
             {open.description && <p className="body">{open.description}</p>}
@@ -195,12 +209,7 @@ export default function Calendar() {
                 </div>
               </div>
             )}
-            {mayManage(open) && (
-              <div className="row-actions">
-                <button className="btn ghost" onClick={() => { setForm({ event: open }); setOpenId(null); }}>Edit</button>
-                <button className="btn ghost danger" onClick={() => remove(open)}>Delete</button>
-              </div>
-            )}
+            <Roster key={open.id} event={open} canManage={mayManage(open)} meId={profile.id} />
           </div>
         )}
       </Sheet>

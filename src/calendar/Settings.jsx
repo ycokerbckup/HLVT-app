@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import Sheet from '../components/Sheet';
+import { IconChevron, IconTrash } from '../components/icons';
 import { TYPES, DAYS, parseCoords } from './lib';
 
 const newSession = (n) => ({ label: `Service ${n}`, start: '09:00', minutes: '', call: 60 });
@@ -39,12 +40,14 @@ export default function Settings({ venues, teams, reloadVenues, onClose }) {
     const { error } = await supabase.from('event_templates').update({ active: !t.active }).eq('id', t.id);
     if (error) return setMsg(friendly(error));
     loadT();
+    return true;
   }
   async function removeT(t) {
     if (!window.confirm(`Delete the weekly "${t.title}"? No new weeks will be made. Events already created stay.`)) return;
     const { error } = await supabase.from('event_templates').delete().eq('id', t.id);
     if (error) return setMsg(friendly(error));
     loadT();
+    return true;
   }
   async function addVenue(e) {
     e.preventDefault();
@@ -63,7 +66,7 @@ export default function Settings({ venues, teams, reloadVenues, onClose }) {
   const setS = (i, k, val) => setTf({ ...tf, sessions: tf.sessions.map((s, j) => (j === i ? { ...s, [k]: val } : s)) });
 
   return (
-    <Sheet open onClose={onClose} title="Venues and weekly events">
+    <Sheet open onClose={onClose} title="Settings">
       <div className="tabs">
         <button className={tab === 'weekly' ? 'tab on' : 'tab'} onClick={() => { setTab('weekly'); setMsg(''); }}>Weekly events</button>
         <button className={tab === 'venues' ? 'tab on' : 'tab'} onClick={() => { setTab('venues'); setMsg(''); }}>Venues</button>
@@ -73,17 +76,19 @@ export default function Settings({ venues, teams, reloadVenues, onClose }) {
         <div className="stack">
           <p className="hint">Made automatically 8 weeks ahead, in Lagos time. Edits here update all upcoming weeks.</p>
           {templates.length === 0 && <p className="hint">No weekly events yet.</p>}
-          {templates.map((t) => (
-            <div className="card" key={t.id}>
-              <strong>{t.title}{!t.active && ' (paused)'}</strong>
-              <p className="hint">{DAYS[t.weekday]} · {t.sessions.length > 1 ? `${t.sessions.length} services` : '1 service'} ({ses(t)}) · {venues.find((v) => v.id === t.venue_id)?.name || 'No venue yet'}</p>
-              <div className="row-actions">
-                <button className="btn sm ghost" onClick={() => setTf({ ...t, venue_id: t.venue_id || '', team_id: t.team_id || '', sessions: t.sessions.map((s) => ({ ...s, minutes: s.minutes ?? '' })) })}>Edit</button>
-                <button className="btn sm ghost" onClick={() => toggle(t)}>{t.active ? 'Pause' : 'Resume'}</button>
-                <button className="btn sm ghost danger" onClick={() => removeT(t)}>Delete</button>
-              </div>
+          {templates.length > 0 && (
+            <div className="group">
+              {templates.map((t) => (
+                <button className="item pad" key={t.id} onClick={() => setTf({ ...t, venue_id: t.venue_id || '', team_id: t.team_id || '', sessions: t.sessions.map((s) => ({ ...s, minutes: s.minutes ?? '' })) })}>
+                  <span className="item-main">
+                    <strong>{t.title}{!t.active && ' (paused)'}</strong>
+                    <span className="hint">{DAYS[t.weekday]} · {t.sessions.length > 1 ? `${t.sessions.length} services` : '1 service'} ({ses(t)}) · {venues.find((v) => v.id === t.venue_id)?.name || 'No venue yet'}</span>
+                  </span>
+                  <IconChevron />
+                </button>
+              ))}
             </div>
-          ))}
+          )}
           <button className="btn" onClick={() => setTf({ title: '', type: 'service', weekday: 0, venue_id: '', team_id: '', active: true, sessions: [newSession(1)] })}>Add weekly event</button>
         </div>
       )}
@@ -103,29 +108,39 @@ export default function Settings({ venues, teams, reloadVenues, onClose }) {
                 <label>Length (min)<input type="number" inputMode="numeric" min={15} max={1440} value={s.minutes} onChange={(e) => setS(i, 'minutes', e.target.value)} placeholder="Optional" /></label>
               </div>
               <label>Call time (min before)<input type="number" inputMode="numeric" min={0} max={720} value={s.call} onChange={(e) => setS(i, 'call', e.target.value)} /></label>
-              {tf.sessions.length > 1 && <button type="button" className="btn sm ghost danger" onClick={() => setTf({ ...tf, sessions: tf.sessions.filter((_, j) => j !== i) })}>Remove this service</button>}
+              {tf.sessions.length > 1 && <button type="button" className="link-btn danger" onClick={() => setTf({ ...tf, sessions: tf.sessions.filter((_, j) => j !== i) })}>Remove this service</button>}
             </div>
           ))}
-          {tf.sessions.length < 8 && <button type="button" className="btn ghost" onClick={() => setTf({ ...tf, sessions: [...tf.sessions, newSession(tf.sessions.length + 1)] })}>Add a service</button>}
+          {tf.sessions.length < 8 && <button type="button" className="link-btn" onClick={() => setTf({ ...tf, sessions: [...tf.sessions, newSession(tf.sessions.length + 1)] })}>Add a service</button>}
           <label>Venue<select value={tf.venue_id} onChange={(e) => setTf({ ...tf, venue_id: e.target.value })}><option value="">No venue yet</option>{venues.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
           <label>Who is it for<select value={tf.team_id} onChange={(e) => setTf({ ...tf, team_id: e.target.value })}><option value="">Everyone</option>{teams.map((t) => <option key={t.id} value={t.id}>{t.name} only</option>)}</select></label>
           {msg && <p className="msg" role="alert">{msg}</p>}
           <div className="row-actions">
-            <button type="button" className="btn ghost" onClick={() => { setTf(null); setMsg(''); }}>Cancel</button>
             <button className="btn" disabled={busy}>{busy ? 'Saving...' : 'Save'}</button>
+            <button type="button" className="link-btn" onClick={() => { setTf(null); setMsg(''); }}>Cancel</button>
           </div>
+          {tf.id && (
+            <div className="row-actions">
+              <button type="button" className="link-btn" onClick={() => toggle(tf).then((ok) => ok && setTf(null))}>{tf.active ? 'Pause this weekly event' : 'Resume this weekly event'}</button>
+              <button type="button" className="link-btn danger" onClick={() => removeT(tf).then((ok) => ok && setTf(null))}>Delete</button>
+            </div>
+          )}
         </form>
       )}
 
       {tab === 'venues' && (
         <div className="stack">
-          {venues.length === 0 && <p className="hint">No venues yet.</p>}
-          {venues.map((v) => (
-            <div className="card row" key={v.id}>
-              <div><strong>{v.name}</strong><p className="hint">{v.lat.toFixed(4)}, {v.lng.toFixed(4)} · {v.radius_m} m</p></div>
-              <button className="btn sm ghost danger" onClick={() => removeV(v)}>Delete</button>
+          {venues.length === 0 && <p className="empty">No venues yet. Add the first one below.</p>}
+          {venues.length > 0 && (
+            <div className="group">
+              {venues.map((v) => (
+                <div className="item static" key={v.id}>
+                  <span className="item-main"><strong>{v.name}</strong><span className="hint">{v.lat.toFixed(4)}, {v.lng.toFixed(4)} · {v.radius_m} m check-in</span></span>
+                  <button className="icon-btn danger" aria-label={`Delete ${v.name}`} onClick={() => removeV(v)}><IconTrash /></button>
+                </div>
+              ))}
             </div>
-          ))}
+          )}
           <form className="card stack" onSubmit={addVenue}>
             <p className="label">Add a venue</p>
             <label>Name<input value={vf.name} maxLength={120} onChange={(e) => setVf({ ...vf, name: e.target.value })} required /></label>

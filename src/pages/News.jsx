@@ -4,7 +4,7 @@ import { friendly } from '../errors';
 import { useAuth } from '../auth';
 import PageHead from '../components/PageHead';
 import Sheet from '../components/Sheet';
-import { IconPlus } from '../components/icons';
+import { IconPlus, IconTrash } from '../components/icons';
 import { fmtStamp } from '../calendar/lib';
 
 const PAGE = 15;
@@ -21,6 +21,7 @@ export default function News() {
   const [seen, setSeen] = useState({});
   const [form, setForm] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [filter, setFilter] = useState(false);
   const canPost = isAdmin || teams.length > 0;
 
   useEffect(() => {
@@ -84,32 +85,30 @@ export default function News() {
   return (
     <section className="stack-lg">
       <PageHead eyebrow="Updates" title="News"
-        action={canPost && <button className="btn sm" onClick={() => setForm({ title: '', body: '', team_id: isAdmin ? '' : teams[0]?.id || '', pinned: false })}><IconPlus /> New</button>} />
-
-      <div className="toolbar">
+        action={<button className="link-btn" aria-expanded={filter} onClick={() => { setFilter(!filter); if (filter) { setFrom(''); setPage(0); } }}>{filter ? 'Hide filter' : 'Filter by date'}</button>} />
+      {filter && (
         <label className="inline">Posted since<input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0); }} /></label>
-        {from && <button className="btn sm ghost" onClick={() => { setFrom(''); setPage(0); }}>Clear</button>}
-      </div>
+      )}
       {msg && <p className="msg" role="alert">{msg}</p>}
-      {rows.length === 0 && <p className="hint">No announcements yet.</p>}
+      {rows.length === 0 && <p className="empty">No announcements yet.</p>}
 
       <div className="stack">
         {rows.map((r) => (
           <article className="card stack" key={r.id}>
-            <div className="meta">
-              {r.pinned && <span className="chip">Pinned</span>}
-              {fresh.has(r.id) && <span className="chip dark">New</span>}
-              <span className="chip">{r.team ? r.team.name : 'Everyone'}</span>
+            <div className="between">
+              <div className="meta">
+                {r.pinned && <span className="badge">Pinned</span>}
+                {fresh.has(r.id) && <span className="badge">New</span>}
+                <span className="chip">{r.team ? r.team.name : 'Everyone'}</span>
+              </div>
+              {mayManage(r) && <button className="icon-btn danger" aria-label="Delete announcement" onClick={() => remove(r.id)}><IconTrash /></button>}
             </div>
             <h2>{r.title}</h2>
             <p className="body">{r.body}</p>
-            <p className="hint">{r.author?.full_name || 'Admin'} · {fmtStamp(r.created_at)}</p>
-            {mayManage(r) && (
-              <div className="row-actions">
-                <button className="btn sm ghost" onClick={() => toggleSeen(r.id)}>{seen[r.id] ? 'Hide' : 'Seen by'}</button>
-                <button className="btn sm ghost danger" onClick={() => remove(r.id)}>Delete</button>
-              </div>
-            )}
+            <div className="between">
+              <p className="hint">{r.author?.full_name || 'Admin'} · {fmtStamp(r.created_at)}</p>
+              {mayManage(r) && <button className="link-btn" onClick={() => toggleSeen(r.id)}>{seen[r.id] ? 'Hide readers' : 'Seen by'}</button>}
+            </div>
             {seen[r.id] && (
               <div className="list">
                 <p className="label">{seen[r.id].length} seen</p>
@@ -120,14 +119,16 @@ export default function News() {
         ))}
       </div>
 
-      <div className="pager">
-        <button className="btn sm ghost" disabled={page === 0} onClick={() => setPage(page - 1)}>Newer</button>
-        <button className="btn sm ghost" disabled={!more} onClick={() => setPage(page + 1)}>Older</button>
-      </div>
+      {(page > 0 || more) && (
+        <div className="pager">
+          <button className="link-btn" disabled={page === 0} onClick={() => setPage(page - 1)}>Newer</button>
+          <button className="link-btn" disabled={!more} onClick={() => setPage(page + 1)}>Older</button>
+        </div>
+      )}
+      {canPost && <button className="fab" aria-label="New announcement" onClick={() => setForm({ title: '', body: '', team_id: isAdmin ? '' : teams[0]?.id || '', pinned: false })}><IconPlus /></button>}
 
       <Sheet open={!!form} onClose={() => setForm(null)} title="New announcement"
-        footer={<><button type="button" className="btn ghost" onClick={() => setForm(null)}>Cancel</button>
-          <button form="news-form" className="btn" disabled={busy || (!isAdmin && !form?.team_id)}>{busy ? 'Posting...' : 'Post'}</button></>}>
+        footer={<><button form="news-form" className="btn" disabled={busy || (!isAdmin && !form?.team_id)}>{busy ? 'Posting...' : 'Post'}</button></>}>
         {form && (
           <form id="news-form" className="stack" onSubmit={post}>
             <label>Title<input value={form.title} maxLength={140} onChange={(e) => setForm({ ...form, title: e.target.value })} required /></label>

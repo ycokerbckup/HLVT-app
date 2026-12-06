@@ -40,40 +40,36 @@ export default function Approvals() {
           </button>
         ))}
       </div>
-      <div className="toolbar">
-        <label className="inline">Joined since<input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0); }} /></label>
-        {from && <button className="btn sm ghost" onClick={() => { setFrom(''); setPage(0); }}>Clear</button>}
-      </div>
       {msg && <p className="msg" role="alert">{msg}</p>}
-      {rows.length === 0 && <p className="hint">Nobody here yet.</p>}
-      <div className="stack">
-        {rows.map((r) => (
-          <div className="card stack" key={r.id}>
-            <div>
-              <strong>{r.full_name || 'No name'}</strong>
-              <p className="hint">{r.email}{r.phone ? ` · ${r.phone}` : ''}</p>
-              <div className="meta"><span className="chip">{ROLE_LABEL[r.role]}</span>{r.status === 'suspended' && <span className="chip dark">On hold</span>}</div>
-            </div>
-            <div className="row-actions">
+      {rows.length === 0 && <p className="empty">{tab === 'pending' ? 'Nobody is waiting for approval.' : 'No members yet.'}</p>}
+      {rows.length > 0 && (
+        <div className="group">
+          {rows.map((r) => (
+            <div className="item static pad" key={r.id}>
+              <span className="initials" aria-hidden="true">{(r.full_name || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</span>
+              <span className="item-main">
+                <strong>{r.full_name || 'No name'}</strong>
+                <span className="hint">{r.email}{r.phone ? ` · ${r.phone}` : ''}</span>
+                {r.status !== 'pending' ? (
+                  <select className="role-select" aria-label={`Role for ${r.full_name}`} value={r.role} onChange={(e) => update(r.id, { role: e.target.value })}>
+                    {Object.entries(ROLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                  </select>
+                ) : <span className="hint">{ROLE_LABEL[r.role]}</span>}
+              </span>
               {r.status === 'pending' && <button className="btn sm" onClick={() => update(r.id, { status: 'active' })}>Approve</button>}
-              {r.status === 'active' && r.role === 'assimilation_member' && <button className="btn sm" onClick={() => update(r.id, { role: 'member' })}>Promote to member</button>}
-              {r.status === 'active' && <button className="btn sm ghost" onClick={() => update(r.id, { status: 'suspended' })}>Hold</button>}
-              {r.status === 'suspended' && <button className="btn sm" onClick={() => update(r.id, { status: 'active' })}>Restore</button>}
+              {r.status === 'active' && r.role === 'assimilation_member' && <button className="btn sm" onClick={() => update(r.id, { role: 'member' })}>Promote</button>}
+              {r.status === 'active' && r.role !== 'assimilation_member' && <button className="link-btn" onClick={() => update(r.id, { status: 'suspended' })}>Hold</button>}
+              {r.status === 'suspended' && <><span className="badge soft">On hold</span><button className="link-btn" onClick={() => update(r.id, { status: 'active' })}>Restore</button></>}
             </div>
-            {r.status !== 'pending' && (
-              <label>Role
-                <select value={r.role} onChange={(e) => update(r.id, { role: e.target.value })}>
-                  {Object.entries(ROLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                </select>
-              </label>
-            )}
-          </div>
-        ))}
-      </div>
-      <div className="pager">
-        <button className="btn sm ghost" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
-        <button className="btn sm ghost" disabled={!more} onClick={() => setPage(page + 1)}>Next</button>
-      </div>
+          ))}
+        </div>
+      )}
+      {(page > 0 || more) && (
+        <div className="pager">
+          <button className="link-btn" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
+          <button className="link-btn" disabled={!more} onClick={() => setPage(page + 1)}>Next</button>
+        </div>
+      )}
     </section>
   );
 }

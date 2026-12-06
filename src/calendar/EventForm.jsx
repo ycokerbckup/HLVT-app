@@ -28,13 +28,6 @@ export default function EventForm({ event, date, teams, venues, isAdmin, profile
     if (!c) return setMsg('Could not read that. Paste coordinates like 6.4474, 3.4723 or a full Google Maps link.');
     setMsg(''); setF({ ...f, venue_id: '', ...c }); setPaste('');
   }
-  function locate() {
-    if (!navigator.geolocation) return setMsg('This device cannot share its location.');
-    navigator.geolocation.getCurrentPosition(
-      (p) => setF((x) => ({ ...x, venue_id: '', lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) })),
-      () => setMsg('Could not get your location. Allow location access and try again.'),
-      { enableHighAccuracy: true, timeout: 10000 });
-  }
 
   async function save(e) {
     e.preventDefault();
@@ -61,7 +54,7 @@ export default function EventForm({ event, date, teams, venues, isAdmin, profile
 
   return (
     <Sheet open onClose={onClose} title={event ? 'Edit event' : 'New event'}
-      footer={<><button type="button" className="btn ghost" onClick={onClose}>Cancel</button><button form="event-form" className="btn" disabled={busy}>{busy ? 'Saving...' : 'Save'}</button></>}>
+      footer={<><button form="event-form" className="btn" disabled={busy}>{busy ? 'Saving...' : 'Save'}</button></>}>
       <form id="event-form" className="stack" onSubmit={save}>
         {generated && <p className="note">This is a weekly event. Edits here change this week only. Service times are set in Venues and weekly events.</p>}
         <label>Title<input value={f.title} maxLength={140} onChange={set('title')} required /></label>
@@ -84,8 +77,7 @@ export default function EventForm({ event, date, teams, venues, isAdmin, profile
             <label>Place name<input value={f.venue} maxLength={200} onChange={set('venue')} /></label>
             <label>Paste coordinates or a Google Maps link<input value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="6.4474, 3.4723" /></label>
             <div className="row-actions">
-              <button type="button" className="btn sm" onClick={applyPaste} disabled={!paste.trim()}>Use these</button>
-              <button type="button" className="btn sm ghost" onClick={locate}>Use my location</button>
+              <button type="button" className="btn sm ghost" onClick={applyPaste} disabled={!paste.trim()}>Use these</button>
             </div>
           </>
         )}

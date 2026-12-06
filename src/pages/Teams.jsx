@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
+import { IconTrash } from '../components/icons';
 import PageHead from '../components/PageHead';
 
 export default function Teams() {
@@ -39,29 +40,29 @@ export default function Teams() {
   return (
     <section className="stack-lg">
       <PageHead eyebrow="Organise" title="Teams" />
-      <form className="card stack" onSubmit={createTeam}>
-        <label>New team name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} /></label>
-        <button className="btn" disabled={!name.trim()}>Create team</button>
+      <form className="add-row" onSubmit={createTeam}>
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="New team name" aria-label="New team name" style={{ margin: 0 }} />
+        <button className="btn sm" disabled={!name.trim()}>Create</button>
       </form>
       {msg && <p className="msg" role="alert">{msg}</p>}
-      {teams.length === 0 && <p className="hint">No teams yet. Create the first one above.</p>}
+      {teams.length === 0 && <p className="empty">No teams yet. Name the first one above.</p>}
       {teams.map((t) => {
         const inTeam = new Set(t.team_members.map((m) => m.profile_id));
         return (
           <div className="card stack" key={t.id}>
             <h2>{t.name}</h2>
             {t.team_members.length === 0 && <p className="hint">No members yet.</p>}
-            <div className="list">
-              {t.team_members.map((m) => (
-                <div className="list-row wrap" key={m.profile_id}>
-                  <span className="grow">{m.p?.full_name}{m.is_lead && <span className="chip dark inline-chip">Lead</span>}</span>
-                  <span className="row-actions">
-                    <button className="btn sm ghost" onClick={() => setLead(t, m, !m.is_lead)}>{m.is_lead ? 'Remove lead' : 'Make lead'}</button>
-                    <button className="btn sm ghost danger" onClick={() => run(supabase.from('team_members').delete().eq('team_id', t.id).eq('profile_id', m.profile_id))}>Remove</button>
-                  </span>
-                </div>
-              ))}
-            </div>
+            {t.team_members.length > 0 && (
+              <div className="list">
+                {t.team_members.map((m) => (
+                  <div className="list-row" key={m.profile_id}>
+                    <span className="grow">{m.p?.full_name}{m.is_lead && <span className="badge inline-chip">Lead</span>}</span>
+                    <button className="link-btn" onClick={() => setLead(t, m, !m.is_lead)}>{m.is_lead ? 'Remove lead' : 'Make lead'}</button>
+                    <button className="icon-btn danger" aria-label={`Remove ${m.p?.full_name}`} onClick={() => run(supabase.from('team_members').delete().eq('team_id', t.id).eq('profile_id', m.profile_id))}><IconTrash /></button>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="add-row">
               <select value={pick[t.id] || ''} onChange={(e) => setPick({ ...pick, [t.id]: e.target.value })} aria-label={`Add a member to ${t.name}`}>
                 <option value="">Add a member...</option>
