@@ -20,3 +20,5 @@ export const IconChat = () => <svg {...P}><path d="M4 5h16v11H9l-5 4z" /></svg>;
 export const IconSend = () => <svg {...P}><path d="M5 12l15-8-5 17-3.5-6.5z" /><path d="M11.5 14.5L20 4" /></svg>;
 export const IconBack = () => <svg {...P}><path d="M15 5l-7 7 7 7" /></svg>;
 export const IconManage = () => <svg {...P}><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 10l2 2 3-4" /></svg>;
+export const IconGear2 = () => <svg {...P}><rect x="3" y="8" width="18" height="12" rx="2" /><path d="M8 8l1.5-3h5L16 8" /><circle cx="12" cy="14" r="3" /></svg>;
+export const IconMore = () => <svg {...P}><circle cx="5" cy="12" r="1.3" /><circle cx="12" cy="12" r="1.3" /><circle cx="19" cy="12" r="1.3" /></svg>;

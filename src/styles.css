@@ -330,3 +330,8 @@ input[type='time']::-webkit-calendar-picker-indicator { display: none; }
 .item.check { cursor: pointer; }
 
 .nav .count { top: 3px; left: calc(50% + 9px); }
+.initials svg { width: 20px; height: 20px; }
+.pill-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.pill-row::-webkit-scrollbar { display: none; }
+.pill-row .pill { flex-shrink: 0; }
+.badge.warn { background: var(--err); color: var(--on-ink); }

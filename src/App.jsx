@@ -12,8 +12,10 @@ import Teams from './pages/Teams';
 import Calendar from './pages/Calendar';
 import Chat from './pages/Chat';
 import Thread from './pages/Thread';
+import More from './pages/More';
+import Inventory from './pages/Inventory';
 import Sheet from './components/Sheet';
-import { IconHome, IconNews, IconCalendar, IconChat, IconManage, IconMonitor, IconSun, IconMoon } from './components/icons';
+import { IconHome, IconNews, IconCalendar, IconChat, IconMore, IconMonitor, IconSun, IconMoon } from './components/icons';
 
 function Loading() {
   return <div className="center"><div className="spinner" role="status" aria-label="Loading" /></div>;
@@ -32,7 +34,7 @@ function Shell() {
   }, []);
   useEffect(() => { refresh(); }, [refresh, pathname]);
   useEffect(() => { const t = setInterval(refresh, 45000); return () => clearInterval(t); }, [refresh]);
-  const manageOn = pathname.startsWith('/teams') || pathname.startsWith('/approvals');
+  const moreOn = ['/more', '/inventory', '/teams', '/approvals'].some((p) => pathname.startsWith(p));
   const initials = (profile.full_name || profile.email || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   if (inThread) return <Thread />;
   return (
@@ -48,6 +50,8 @@ function Shell() {
           <Route path="/news" element={<News />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/chat" element={<Chat />} />
+          <Route path="/more" element={<More />} />
+          <Route path="/inventory" element={<Inventory />} />
           {isAdmin && <Route path="/teams" element={<Teams />} />}
           {isAdmin && <Route path="/approvals" element={<Approvals />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
@@ -58,7 +62,7 @@ function Shell() {
         <NavLink to="/news"><IconNews /><span>News</span></NavLink>
         <NavLink to="/calendar"><IconCalendar /><span>Calendar</span></NavLink>
         <NavLink to="/chat"><IconChat /><span>Chat</span>{unread > 0 && <i className="count">{unread > 9 ? '9+' : unread}</i>}</NavLink>
-        {isAdmin && <NavLink to="/teams" className={manageOn ? 'active' : ''}><IconManage /><span>Manage</span></NavLink>}
+        <NavLink to="/more" className={moreOn ? 'active' : ''}><IconMore /><span>More</span></NavLink>
       </nav>
       <Sheet open={acct} onClose={() => setAcct(false)} title="Account">
         <div className="stack">
