@@ -5,7 +5,8 @@ import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import PageHead from '../components/PageHead';
 import { IconChevron } from '../components/icons';
-import { fmtStamp, fmtDay } from '../calendar/lib';
+import { fmtStamp, fmtDay, duty } from '../calendar/lib';
+import CheckIn from '../calendar/CheckIn';
 
 const svc = (nos) => (nos?.length ? `Service${nos.length > 1 ? 's' : ''} ${nos.join(' & ')}` : '');
 const hour = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
@@ -16,22 +17,26 @@ export default function Home() {
   const [next, setNext] = useState(null);
   const [duties, setDuties] = useState([]);
   const [covers, setCovers] = useState([]);
+  const [recs, setRecs] = useState({});
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
 
   const load = useCallback(async () => {
     const now = new Date().toISOString();
-    const [n, e, d, c] = await Promise.all([
+    const back = new Date(Date.now() - 12 * 3600e3).toISOString();
+    const [n, e, d, c, at] = await Promise.all([
       supabase.from('notifications').select('id,title,body,link,created_at,read_at').order('created_at', { ascending: false }).limit(10),
       supabase.from('events').select('id,title,starts_at,venue,sessions').gte('starts_at', now).order('starts_at').limit(1),
-      supabase.from('roster_assignments').select('id,session_nos,position,event:event_id!inner(id,title,starts_at,venue)').eq('profile_id', profile.id).gte('event.starts_at', now),
+      supabase.from('roster_assignments').select('id,session_nos,position,event:event_id!inner(id,title,starts_at,ends_at,venue,lat,sessions)').eq('profile_id', profile.id).gte('event.starts_at', back),
       supabase.from('cover_requests').select('id,note,requested_by,requester:requested_by(full_name),a:assignment_id!inner(session_nos,position,event:event_id!inner(id,title,starts_at))').eq('status', 'open').gte('a.event.starts_at', now),
+      supabase.from('attendance').select('event_id,status,checked_in_at,minutes_late,method').eq('profile_id', profile.id).gte('created_at', back),
     ]);
     if (n.error) setMsg(friendly(n.error)); else setMsg('');
     setItems(n.data || []);
     setNext(e.data?.[0] || null);
-    setDuties((d.data || []).sort((x, y) => x.event.starts_at.localeCompare(y.event.starts_at)).slice(0, 4));
+    setDuties((d.data || []).sort((x, y) => x.event.starts_at.localeCompare(y.event.starts_at)).slice(0, 6));
+    setRecs(Object.fromEntries((at.data || []).map((x) => [x.event_id, x])));
     setCovers((c.data || []).filter((x) => x.requested_by !== profile.id).sort((x, y) => x.a.event.starts_at.localeCompare(y.a.event.starts_at)));
     setLoaded(true);
   }, [profile.id]);
@@ -51,6 +56,9 @@ export default function Home() {
   }
   const unread = items.filter((i) => !i.read_at).length;
   const mine = next && duties.find((d) => d.event.id === next.id);
+  const clock = new Date();
+  const live = duties.find((d) => { const w = duty(d.event, d.session_nos); return clock >= w.opens && clock <= w.closes; });
+  const upcoming = duties.filter((d) => new Date(d.event.starts_at) > clock).slice(0, 4);
 
   return (
     <section className="stack-lg">
@@ -68,6 +76,13 @@ export default function Home() {
             <IconChevron />
           </div>
         </Link>
+      )}
+
+      {live && (
+        <div className="stack">
+          <div className="section-title"><h2>{live.event.title}</h2><span className="hint">{live.session_nos.length ? `Service${live.session_nos.length > 1 ? 's' : ''} ${live.session_nos.join(' & ')}` : 'Today'}</span></div>
+          <CheckIn event={live.event} nos={live.session_nos} record={recs[live.event.id]} onDone={load} />
+        </div>
       )}
 
       {covers.length > 0 && (
@@ -88,11 +103,11 @@ export default function Home() {
         </div>
       )}
 
-      {duties.length > 0 && (
+      {upcoming.length > 0 && (
         <div className="stack">
           <div className="section-title"><h2>Your upcoming duties</h2></div>
           <div className="group">
-            {duties.map((d) => (
+            {upcoming.map((d) => (
               <Link className="item pad" to="/calendar" key={d.id}>
                 <span className="item-main">
                   <strong>{d.event.title}</strong>

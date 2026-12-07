@@ -6,6 +6,7 @@ import PageHead from '../components/PageHead';
 import Sheet from '../components/Sheet';
 import { IconChevron, IconPlus, IconGear, IconEdit, IconTrash } from '../components/icons';
 import Roster from '../calendar/Roster';
+import Attendance from '../calendar/Attendance';
 import EventForm from '../calendar/EventForm';
 import Settings from '../calendar/Settings';
 import { TYPES, REMIND, ymd, fmtTime, fmtDay } from '../calendar/lib';
@@ -210,6 +211,7 @@ export default function Calendar() {
               </div>
             )}
             <Roster key={open.id} event={open} canManage={mayManage(open)} meId={profile.id} />
+            <Attendance key={`a-${open.id}`} event={open} canManage={mayManage(open)} meId={profile.id} />
           </div>
         )}
       </Sheet>

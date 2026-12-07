@@ -33,3 +33,17 @@ export function parseCoords(text) {
   }
   return null;
 }
+
+// The time window for one person's duty, mirroring private.duty_window in the database.
+export function duty(event, nos = []) {
+  const ss = (event.sessions || []).filter((s) => nos.includes(s.no)).sort((a, b) => a.no - b.no);
+  const H = 3600e3;
+  if (!ss.length) {
+    const start = new Date(event.starts_at);
+    return { call: start, opens: new Date(+start - 1.5 * H), closes: event.ends_at ? new Date(event.ends_at) : new Date(+start + 3 * H) };
+  }
+  const first = ss[0];
+  const last = ss[ss.length - 1];
+  const call = new Date(first.call_at || first.starts_at);
+  return { call, opens: new Date(+call - H), closes: last.ends_at ? new Date(last.ends_at) : new Date(+new Date(last.starts_at) + 2 * H) };
+}
