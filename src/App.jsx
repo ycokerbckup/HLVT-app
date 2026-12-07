@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { Routes, Route, Navigate, NavLink } from 'react-router-dom';
+import { useState, useEffect, useCallback } from 'react';
+import { Routes, Route, Navigate, NavLink, useLocation, useMatch } from 'react-router-dom';
 import { useAuth, ROLE_LABEL } from './auth';
-import { APP_ENV, configured } from './supabase';
+import { APP_ENV, configured, supabase } from './supabase';
 import { getTheme, setTheme } from './theme';
 import AuthPage from './pages/Auth';
 import Pending from './pages/Pending';
@@ -10,8 +10,10 @@ import Approvals from './pages/Approvals';
 import News from './pages/News';
 import Teams from './pages/Teams';
 import Calendar from './pages/Calendar';
+import Chat from './pages/Chat';
+import Thread from './pages/Thread';
 import Sheet from './components/Sheet';
-import { IconHome, IconNews, IconCalendar, IconTeams, IconPeople, IconMonitor, IconSun, IconMoon } from './components/icons';
+import { IconHome, IconNews, IconCalendar, IconChat, IconManage, IconMonitor, IconSun, IconMoon } from './components/icons';
 
 function Loading() {
   return <div className="center"><div className="spinner" role="status" aria-label="Loading" /></div>;
@@ -21,7 +23,18 @@ function Shell() {
   const { isAdmin, profile, signOut } = useAuth();
   const [acct, setAcct] = useState(false);
   const [theme, setThemeState] = useState(getTheme());
+  const { pathname } = useLocation();
+  const inThread = useMatch('/chat/:id');
+  const [unread, setUnread] = useState(0);
+  const refresh = useCallback(async () => {
+    const { data } = await supabase.rpc('chat_unread');
+    setUnread((data || []).reduce((n, x) => n + Number(x.unread), 0));
+  }, []);
+  useEffect(() => { refresh(); }, [refresh, pathname]);
+  useEffect(() => { const t = setInterval(refresh, 45000); return () => clearInterval(t); }, [refresh]);
+  const manageOn = pathname.startsWith('/teams') || pathname.startsWith('/approvals');
   const initials = (profile.full_name || profile.email || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  if (inThread) return <Thread />;
   return (
     <div className="shell">
       {APP_ENV !== 'production' && <div className="envbar">Staging build. Test data only.</div>}
@@ -34,6 +47,7 @@ function Shell() {
           <Route path="/" element={<Home />} />
           <Route path="/news" element={<News />} />
           <Route path="/calendar" element={<Calendar />} />
+          <Route path="/chat" element={<Chat />} />
           {isAdmin && <Route path="/teams" element={<Teams />} />}
           {isAdmin && <Route path="/approvals" element={<Approvals />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
@@ -43,8 +57,8 @@ function Shell() {
         <NavLink to="/" end><IconHome /><span>Home</span></NavLink>
         <NavLink to="/news"><IconNews /><span>News</span></NavLink>
         <NavLink to="/calendar"><IconCalendar /><span>Calendar</span></NavLink>
-        {isAdmin && <NavLink to="/teams"><IconTeams /><span>Teams</span></NavLink>}
-        {isAdmin && <NavLink to="/approvals"><IconPeople /><span>People</span></NavLink>}
+        <NavLink to="/chat"><IconChat /><span>Chat</span>{unread > 0 && <i className="count">{unread > 9 ? '9+' : unread}</i>}</NavLink>
+        {isAdmin && <NavLink to="/teams" className={manageOn ? 'active' : ''}><IconManage /><span>Manage</span></NavLink>}
       </nav>
       <Sheet open={acct} onClose={() => setAcct(false)} title="Account">
         <div className="stack">

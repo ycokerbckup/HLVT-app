@@ -3,6 +3,7 @@ import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import { IconTrash } from '../components/icons';
 import PageHead from '../components/PageHead';
+import ManageTabs from '../components/ManageTabs';
 
 export default function Teams() {
   const [teams, setTeams] = useState([]);
@@ -39,7 +40,8 @@ export default function Teams() {
 
   return (
     <section className="stack-lg">
-      <PageHead eyebrow="Organise" title="Teams" />
+      <PageHead eyebrow="Manage" title="Teams" />
+      <ManageTabs />
       <form className="add-row" onSubmit={createTeam}>
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="New team name" aria-label="New team name" style={{ margin: 0 }} />
         <button className="btn sm" disabled={!name.trim()}>Create</button>

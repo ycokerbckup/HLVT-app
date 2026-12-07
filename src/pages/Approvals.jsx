@@ -3,6 +3,7 @@ import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import { ROLE_LABEL } from '../auth';
 import PageHead from '../components/PageHead';
+import ManageTabs from '../components/ManageTabs';
 
 const PAGE = 20;
 
@@ -33,6 +34,7 @@ export default function Approvals() {
   return (
     <section className="stack-lg">
       <PageHead eyebrow="Manage" title="People" />
+      <ManageTabs />
       <div className="tabs">
         {['pending', 'all'].map((t) => (
           <button key={t} className={tab === t ? 'tab on' : 'tab'} onClick={() => { setTab(t); setPage(0); }}>
