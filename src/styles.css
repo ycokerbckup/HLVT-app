@@ -335,3 +335,11 @@ input[type='time']::-webkit-calendar-picker-indicator { display: none; }
 .pill-row::-webkit-scrollbar { display: none; }
 .pill-row .pill { flex-shrink: 0; }
 .badge.warn { background: var(--err); color: var(--on-ink); }
+.tick { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: transparent; border: 0; border-radius: 12px; cursor: pointer; color: var(--on-ink); position: relative; }
+.tick::before { content: ''; position: absolute; width: 26px; height: 26px; border-radius: 9px; border: 2px solid var(--field-line); transition: background .15s, border-color .15s; }
+.tick.on::before { background: var(--ink); border-color: var(--ink); }
+.tick svg { position: relative; width: 16px; height: 16px; }
+.struck { text-decoration: line-through; opacity: .55; }
+.step { align-items: flex-start; }
+.bar { height: 8px; margin-top: 12px; border-radius: 99px; background: rgba(127, 127, 127, .3); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 99px; background: currentColor; transition: width .3s; }

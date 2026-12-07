@@ -9,6 +9,7 @@ const MAP = [
   [/failed to fetch|network|load failed/i, 'No connection. Check your internet and try again.'],
   [/not_allowed|permission denied|row-level security/i, 'You do not have permission to do that.'],
   [/assimilation_members_cannot_join_teams/i, 'Promote this member before adding them to a team.'],
+  [/learning_posts_check|violates check constraint.*url/i, 'Add a valid link starting with http:// or https://, or write a note.'],
   [/gear_taken|inventory_open_idx/i, 'Someone has just taken this item.'],
   [/gear_unusable/i, 'This item is not available. It needs repair or has been retired.'],
   [/gear_missing/i, 'That item no longer exists.'],

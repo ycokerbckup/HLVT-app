@@ -14,6 +14,8 @@ import Chat from './pages/Chat';
 import Thread from './pages/Thread';
 import More from './pages/More';
 import Inventory from './pages/Inventory';
+import Learn from './pages/Learn';
+import Onboarding from './pages/Onboarding';
 import Sheet from './components/Sheet';
 import { IconHome, IconNews, IconCalendar, IconChat, IconMore, IconMonitor, IconSun, IconMoon } from './components/icons';
 
@@ -34,7 +36,7 @@ function Shell() {
   }, []);
   useEffect(() => { refresh(); }, [refresh, pathname]);
   useEffect(() => { const t = setInterval(refresh, 45000); return () => clearInterval(t); }, [refresh]);
-  const moreOn = ['/more', '/inventory', '/teams', '/approvals'].some((p) => pathname.startsWith(p));
+  const moreOn = ['/more', '/inventory', '/learn', '/onboarding', '/teams', '/approvals'].some((p) => pathname.startsWith(p));
   const initials = (profile.full_name || profile.email || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   if (inThread) return <Thread />;
   return (
@@ -52,6 +54,8 @@ function Shell() {
           <Route path="/chat" element={<Chat />} />
           <Route path="/more" element={<More />} />
           <Route path="/inventory" element={<Inventory />} />
+          <Route path="/learn" element={<Learn />} />
+          <Route path="/onboarding" element={<Onboarding />} />
           {isAdmin && <Route path="/teams" element={<Teams />} />}
           {isAdmin && <Route path="/approvals" element={<Approvals />} />}
           <Route path="*" element={<Navigate to="/" replace />} />

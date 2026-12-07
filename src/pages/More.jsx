@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth';
 import PageHead from '../components/PageHead';
-import { IconChevron, IconGear2, IconTeams, IconManage } from '../components/icons';
+import { IconChevron, IconNews, IconCheck, IconGear2, IconTeams, IconManage } from '../components/icons';
 
 export default function More() {
   const { isAdmin } = useAuth();
@@ -18,6 +18,8 @@ export default function More() {
       <div className="stack">
         <div className="section-title"><p className="label">Tools</p></div>
         <div className="group">
+          <Row to="/learn" icon={<IconNews />} title="Learn" hint="Videos, links and notes shared by the team" />
+          <Row to="/onboarding" icon={<IconCheck />} title="Onboarding" hint="Your getting-started checklist" />
           <Row to="/inventory" icon={<IconGear2 />} title="Gear" hint="Equipment list, check out and return" />
         </div>
       </div>
