@@ -8,9 +8,14 @@ import Sheet from '../components/Sheet';
 import { IconChevron, IconPlus } from '../components/icons';
 
 const SECTIONS = [['department', 'Everyone'], ['team', 'Teams'], ['custom', 'Groups']];
+import { useNavigate } from 'react-router-dom';
+import Avatar from '../components/Avatar';
 
 export default function Chat() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, profile } = useAuth();
+  const nav = useNavigate();
+  const [dms, setDms] = useState([]);
+  const [pick, setPick] = useState(null);
   const [channels, setChannels] = useState(null);
   const [unread, setUnread] = useState({});
   const [msg, setMsg] = useState('');
@@ -19,10 +24,12 @@ export default function Chat() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const [c, u] = await Promise.all([
+    const [c, u, d] = await Promise.all([
       supabase.from('channels').select('id,name,kind').eq('archived', false).order('name'),
       supabase.rpc('chat_unread'),
+      supabase.rpc('my_dms'),
     ]);
+    setDms(d.data || []);
     if (c.error) return setMsg(friendly(c.error));
     setMsg('');
     setChannels(c.data || []);
@@ -57,6 +64,21 @@ export default function Chat() {
       {msg && !form && <p className="msg" role="alert">{msg}</p>}
       {channels === null && <div className="skeleton" />}
       {channels && channels.length === 0 && <p className="empty">No channels yet.</p>}
+      {dms.length > 0 && (
+        <div className="stack">
+          <div className="section-title"><p className="label">Direct messages</p></div>
+          <div className="group">
+            {dms.map((d) => (
+              <Link className="item pad" to={`/chat/${d.channel_id}`} key={d.channel_id}>
+                <Avatar id={d.other_id} name={d.other_name} path={d.other_avatar} />
+                <span className="item-main"><strong>{d.other_name}</strong></span>
+                {unread[d.channel_id] > 0 && <span className="badge" aria-label={`${unread[d.channel_id]} unread`}>{unread[d.channel_id] > 99 ? '99+' : unread[d.channel_id]}</span>}
+                <IconChevron />
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
       {SECTIONS.map(([kind, label]) => {
         const list = (channels || []).filter((c) => c.kind === kind);
         if (!list.length) return null;
@@ -75,7 +97,17 @@ export default function Chat() {
           </div>
         );
       })}
-      {isAdmin && <button className="fab" aria-label="New group channel" onClick={openForm}><IconPlus /></button>}
+      <div className="btn-row"><button className="btn sm ghost" onClick={async () => { const { data } = await supabase.from('profiles').select('id,full_name,avatar_path').eq('status', 'active').neq('id', profile.id).order('full_name'); setPick(data || []); }}>New message</button>{isAdmin && <button className="btn sm ghost" onClick={openForm}>New group</button>}</div>
+      <Sheet open={!!pick} onClose={() => setPick(null)} title="New message">
+        <div className="group">
+          {(pick || []).map((p) => (
+            <button key={p.id} className="item pad" onClick={() => nav(`/chat/dm/${p.id}`)}>
+              <Avatar id={p.id} name={p.full_name} path={p.avatar_path} />
+              <span className="item-main"><strong>{p.full_name}</strong></span>
+            </button>
+          ))}
+        </div>
+      </Sheet>
 
       <Sheet open={!!form} onClose={() => setForm(null)} title="New group"
         footer={<button className="btn" form="new-channel" disabled={busy || !form?.name.trim()}>{busy ? 'Creating...' : 'Create group'}</button>}>

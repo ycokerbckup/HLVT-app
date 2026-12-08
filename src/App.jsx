@@ -18,6 +18,10 @@ import Learn from './pages/Learn';
 import Wallet from './pages/Wallet';
 import Dues from './pages/Dues';
 import Held from './pages/Held';
+import DmOpen from './pages/DmOpen';
+import ProfileEditor from './components/ProfileEditor';
+import { AvatarFace } from './components/Avatar';
+import { CelebrationProvider } from './celebrate';
 import Onboarding from './pages/Onboarding';
 import Sheet from './components/Sheet';
 import { IconHome, IconNews, IconCalendar, IconChat, IconMore, IconMonitor, IconSun, IconMoon } from './components/icons';
@@ -63,14 +67,13 @@ function Shell() {
   }, [pathname]);
   useEffect(() => { const t = setInterval(refresh, 45000); return () => clearInterval(t); }, [refresh]);
   const moreOn = ['/more', '/inventory', '/learn', '/wallet', '/dues', '/onboarding', '/teams', '/approvals'].some((p) => pathname.startsWith(p));
-  const initials = (profile.full_name || profile.email || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   if (inThread) return <Thread />;
   return (
     <div className="shell">
       {APP_ENV !== 'production' && <div className="envbar">Staging build. Test data only.</div>}
       <header className="topbar">
         <span className="brandmark">HLVT</span>
-        <button className="avatar" onClick={() => setAcct(true)} aria-label="Account">{initials}</button>
+        <button className="avatar" onClick={() => setAcct(true)} aria-label="Account"><AvatarFace id={profile.id} name={profile.full_name || profile.email} path={profile.avatar_path} /></button>
       </header>
       <main className="page">
         <Routes>
@@ -78,6 +81,7 @@ function Shell() {
           <Route path="/news" element={<News />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/chat" element={<Chat />} />
+          <Route path="/chat/dm/:pid" element={<DmOpen />} />
           <Route path="/more" element={<More />} />
           <Route path="/inventory" element={<Inventory />} />
           <Route path="/learn" element={<Learn />} />
@@ -103,6 +107,7 @@ function Shell() {
             <p className="hint">{profile.email}</p>
           </div>
           <div className="meta"><span className="chip">{ROLE_LABEL[profile.role]}</span></div>
+          <ProfileEditor />
           <div className="between">
             <div className="seg" role="group" aria-label="Appearance">
               {[['system', 'Match device', <IconMonitor />], ['light', 'Light', <IconSun />], ['dark', 'Dark', <IconMoon />]].map(([k, v, ic]) => (
@@ -130,5 +135,5 @@ export default function App() {
   if (!session) return <AuthPage />;
   if (!profile) return <Loading />;
   if (profile.status === 'pending') return <Pending profile={profile} />;
-  return profile.status === 'suspended' ? <HeldShell /> : <Shell />;
+  return <CelebrationProvider>{profile.status === 'suspended' ? <HeldShell /> : <Shell />}</CelebrationProvider>;
 }

@@ -1,10 +1,10 @@
 import { useEffect, useState, useCallback } from 'react';
+import Avatar from '../components/Avatar';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import CheckIn, { statusText } from './CheckIn';
 import { fmtTime } from './lib';
 
-const initialsOf = (n) => (n || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 
 export default function Attendance({ event, canManage, meId }) {
   const [roster, setRoster] = useState(null);
@@ -13,7 +13,7 @@ export default function Attendance({ event, canManage, meId }) {
 
   const load = useCallback(async () => {
     const [r, a] = await Promise.all([
-      supabase.from('roster_assignments').select('id,profile_id,session_nos,profile:profile_id(full_name)').eq('event_id', event.id),
+      supabase.from('roster_assignments').select('id,profile_id,session_nos,profile:profile_id(full_name,avatar_path)').eq('event_id', event.id),
       supabase.from('attendance').select('profile_id,status,checked_in_at,minutes_late,method').eq('event_id', event.id),
     ]);
     if (r.error || a.error) return setMsg(friendly(r.error || a.error));
@@ -46,7 +46,7 @@ export default function Attendance({ event, canManage, meId }) {
             const rec = recs[r.profile_id];
             return (
               <div className="item static pad" key={r.id}>
-                <span className="initials" aria-hidden="true">{initialsOf(r.profile?.full_name)}</span>
+                <Avatar id={r.profile_id} name={r.profile?.full_name} path={r.profile?.avatar_path} />
                 <span className="item-main">
                   <strong>{r.profile?.full_name}</strong>
                   <span className="hint">{rec ? `${rec.checked_in_at ? `${fmtTime(rec.checked_in_at)} · ` : ''}${statusText(rec)}${rec.method === 'manual' ? ' · marked by lead' : ''}` : 'Not checked in'}</span>

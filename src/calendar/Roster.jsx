@@ -1,9 +1,9 @@
 import { useEffect, useState, useCallback } from 'react';
+import Avatar from '../components/Avatar';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import { IconPlus, IconTrash } from '../components/icons';
 
-const initialsOf = (n) => (n || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 const svc = (nos) => (nos.length ? `Service${nos.length > 1 ? 's' : ''} ${nos.join(' & ')}` : '');
 
 export default function Roster({ event, canManage, meId }) {
@@ -18,7 +18,7 @@ export default function Roster({ event, canManage, meId }) {
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('roster_assignments')
-      .select('id,profile_id,session_nos,position,profile:profile_id(full_name),cover:cover_requests(id,status,note)')
+      .select('id,profile_id,session_nos,position,profile:profile_id(full_name,avatar_path),cover:cover_requests(id,status,note)')
       .eq('event_id', event.id);
     if (error) return setMsg(friendly(error));
     setMsg('');
@@ -74,7 +74,7 @@ export default function Roster({ event, canManage, meId }) {
             const open = (r.cover || []).find((c) => c.status === 'open');
             return (
               <div className="item static pad wrapact" key={r.id}>
-                <span className={mine ? 'initials me' : 'initials'} aria-hidden="true">{initialsOf(r.profile?.full_name)}</span>
+                <Avatar id={r.profile_id} name={r.profile?.full_name} path={r.profile?.avatar_path} me={mine} />
                 <span className="item-main">
                   <strong>{r.profile?.full_name}{mine && ' (you)'}</strong>
                   <span className="hint">{[svc(r.session_nos), r.position].filter(Boolean).join(' · ') || 'Serving'}</span>

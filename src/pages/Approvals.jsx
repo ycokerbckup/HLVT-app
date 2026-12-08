@@ -5,6 +5,7 @@ import { ROLE_LABEL } from '../auth';
 import PageHead from '../components/PageHead';
 import ManageTabs from '../components/ManageTabs';
 import Sheet from '../components/Sheet';
+import Avatar from '../components/Avatar';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -70,7 +71,7 @@ export default function Approvals() {
         <div className="group">
           {rows.map((r) => (
             <div className="item static pad" key={r.id}>
-              <span className="initials" aria-hidden="true">{(r.full_name || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</span>
+              <Avatar id={r.id} name={r.full_name} path={r.avatar_path} />
               <span className="item-main">
                 <strong>{r.full_name || 'No name'}</strong>
                 <span className="hint">{r.email}{r.phone ? ` · ${r.phone}` : ''}</span>

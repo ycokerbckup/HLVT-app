@@ -416,3 +416,12 @@ input[type=file] { padding: 10px 12px; }
 .btn-row > .btn { flex: 1 1 130px; width: auto; min-width: 0; text-align: center; }
 .step-btn { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--field-line); background: var(--glass); color: var(--ink); font-size: 1.5rem; line-height: 1; cursor: pointer; display: inline-grid; place-items: center; }
 .step-btn:disabled { opacity: .35; }
+.initials, .avatar { overflow: hidden; }
+.initials img, .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.confetti { font-size: 1.25em; line-height: 1; }
+.avatar-edit { display: flex; align-items: center; gap: 14px; }
+.avatar-edit .initials { width: 64px; height: 64px; font-size: 1.1rem; }
+.bday-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.who { display: flex; align-items: center; gap: 6px; }
+.mini { width: 20px; height: 20px; border-radius: 50%; overflow: hidden; display: inline-grid; place-items: center; background: var(--hover); font-size: .55rem; font-weight: 600; flex-shrink: 0; }
+.mini .confetti { font-size: 14px; }

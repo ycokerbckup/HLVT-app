@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
+import { AvatarFace } from '../components/Avatar';
 import { useNavigate, useMatch } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { supabase } from '../supabase';
@@ -23,6 +24,7 @@ export default function Thread() {
   const nav = useNavigate();
   const { profile, isAdmin } = useAuth();
   const [channel, setChannel] = useState(null);
+  const [pics, setPics] = useState({});
   const [names, setNames] = useState({});
   const [rows, setRows] = useState([]);
   const [more, setMore] = useState(false);
@@ -44,14 +46,15 @@ export default function Thread() {
     (async () => {
       const [c, p, m] = await Promise.all([
         supabase.from('channels').select('id,name,kind').eq('id', id).maybeSingle(),
-        supabase.from('profiles').select('id,full_name').eq('status', 'active'),
+        supabase.from('profiles').select('id,full_name,avatar_path').eq('status', 'active'),
         supabase.from('messages').select('id,sender_id,body,created_at,edited_at,deleted_at').eq('channel_id', id).order('created_at', { ascending: false }).limit(PAGE),
       ]);
       if (!live) return;
       if (c.error || m.error) return setMsg(friendly(c.error || m.error));
       if (!c.data) return nav('/chat', { replace: true });
       setChannel(c.data);
-      setNames(Object.fromEntries((p.data || []).map((x) => [x.id, x.full_name])));
+      setNames(Object.fromEntries((p.data || []).map((x) => [x.id, x.full_name]))); setPics(Object.fromEntries((p.data || []).map((x) => [x.id, x.avatar_path])));
+      if (c.data.kind === 'dm') { const o = (await supabase.rpc('my_dms')).data?.find((d) => d.channel_id === id); setChannel({ ...c.data, name: o?.other_name || 'Direct message' }); }
       setRows([...(m.data || [])].reverse());
       setMore((m.data || []).length === PAGE);
       markRead();
@@ -131,8 +134,8 @@ export default function Thread() {
       <header className="thread-head">
         <button className="icon-btn" aria-label="Back to chat" onClick={async () => { await markRead(); nav('/chat'); }}><IconBack /></button>
         <div className="grow">
-          <h1>{channel ? `${channel.kind === 'custom' ? '' : '# '}${channel.name}` : ' '}</h1>
-          <p className="hint">{channel?.kind === 'department' ? 'Everyone in the department' : channel?.kind === 'team' ? 'Team members and admins' : channel ? 'Invited members and admins' : ''}</p>
+          <h1>{channel ? `${channel.kind === 'custom' || channel.kind === 'dm' ? '' : '# '}${channel.name}` : ' '}</h1>
+          <p className="hint">{channel?.kind === 'department' ? 'Everyone in the department' : channel?.kind === 'team' ? 'Team members and admins' : channel?.kind === 'dm' ? 'Direct message' : channel ? 'Invited members and admins' : ''}</p>
         </div>
         {isAdmin && channel?.kind === 'custom' && <button className="icon-btn danger" aria-label="Delete group" onClick={dropChannel}><IconTrash /></button>}
       </header>
@@ -151,7 +154,7 @@ export default function Thread() {
             <div key={m.id}>
               {newDay && <p className="day-chip">{dayLabel(m.created_at)}</p>}
               <div className={`msg-row ${mine ? 'mine' : ''} ${joined ? 'joined' : ''}`}>
-                {!mine && !joined && <p className="who">{names[m.sender_id] || 'Member'}</p>}
+                {!mine && !joined && <p className="who"><span className="mini"><AvatarFace id={m.sender_id} name={names[m.sender_id]} path={pics[m.sender_id]} /></span>{names[m.sender_id] || 'Member'}</p>}
                 <button className={`bubble ${m.deleted_at ? 'gone' : ''}`} disabled={!canAct} onClick={() => setPick(m)} aria-label={canAct ? 'Message options' : undefined}>
                   <span className="text">{m.deleted_at ? 'Message removed' : m.body}</span>
                   <span className="when">{clock(m.created_at)}{m.edited_at && !m.deleted_at ? ' · edited' : ''}</span>
