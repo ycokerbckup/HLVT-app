@@ -84,7 +84,7 @@ export default function News() {
 
   return (
     <section className="stack-lg">
-      <PageHead eyebrow="Updates" title="News"
+      <PageHead title="News"
         action={<button className="link-btn" aria-expanded={filter} onClick={() => { setFilter(!filter); if (filter) { setFrom(''); setPage(0); } }}>{filter ? 'Hide filter' : 'Filter by date'}</button>} />
       {filter && (
         <label className="inline">Posted since<input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0); }} /></label>

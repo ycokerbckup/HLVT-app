@@ -55,7 +55,7 @@ export default function Home() {
 
   return (
     <section className="stack-lg">
-      <PageHead eyebrow={`${ROLE_LABEL[profile.role]} · ${hour()}`} title={profile.full_name.split(' ')[0] || 'Welcome'} />
+      <PageHead eyebrow={hour()} title={profile.full_name.split(' ')[0] || 'Welcome'} />
       {msg && <p className="msg" role="alert">{msg}</p>}
       {isAdmin ? <AdminDashboard /> : <LeadDashboard />}
 

@@ -30,7 +30,7 @@ export default function Held() {
   }
   return (
     <section className="stack-lg">
-      <PageHead eyebrow="On hold" title="Your account" />
+      <PageHead title="Your account" />
       <p className="hint">Your access is paused. You can still pay dues, read notifications and join online meetings.</p>
       {msg && <p className="msg" role="alert">{msg}</p>}
       <Link className="btn" to="/wallet">Pay dues</Link>

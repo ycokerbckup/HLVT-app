@@ -6,7 +6,7 @@ import { friendly } from '../errors';
 import PageHead from '../components/PageHead';
 import Sheet from '../components/Sheet';
 import { Link } from 'react-router-dom';
-import { IconHeart, IconArrowUp, IconChart, IconPlus, IconGear, IconRefresh, IconWallet } from '../components/icons';
+import { IconHeart, IconArrowUp, IconChart, IconPlus, IconGear, IconRefresh, IconWallet, IconEye, IconEyeOff } from '../components/icons';
 
 const naira = (k) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', minimumFractionDigits: k % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(k / 100);
 const when = (iso) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
@@ -29,6 +29,8 @@ export default function Wallet() {
   const [msg, setMsg] = useState('');
   const [banner, setBanner] = useState('');
   const [busy, setBusy] = useState(false);
+  const [hide, setHide] = useState(() => { try { return localStorage.getItem('hlvt.hideBalance') === '1'; } catch { return false; } });
+  const toggleHide = () => setHide((h) => { try { localStorage.setItem('hlvt.hideBalance', h ? '0' : '1'); } catch { /* private mode */ } return !h; });
   const [give, setGive] = useState(null);
   const [dues, setDues] = useState(null);
   const [due, setDue] = useState(null);
@@ -104,17 +106,17 @@ export default function Wallet() {
 
   return (
     <section className="stack-lg">
-      <PageHead eyebrow="Department" title="Wallet" action={isHod && <button className="icon-btn" aria-label="Choose the treasurer" onClick={() => { setMsg(''); setSetup({ pick: '', people: null }); supabase.from('profiles').select('id,full_name').eq('status', 'active').neq('role', 'hod').order('full_name').then(({ data }) => setSetup({ pick: '', people: data || [] })); }}><IconGear /></button>} />
+      <PageHead title="Wallet" action={isHod && <button className="icon-btn" aria-label="Choose the treasurer" onClick={() => { setMsg(''); setSetup({ pick: '', people: null }); supabase.from('profiles').select('id,full_name').eq('status', 'active').neq('role', 'hod').order('full_name').then(({ data }) => setSetup({ pick: '', people: data || [] })); }}><IconGear /></button>} />
       <div className="wcard">
         <div className="wcard-top">
           <span className="wchip" aria-hidden="true"><i /><i /><i /><i /></span>
-          <svg className="wtap" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7a7 7 0 010 10M11 4.5a11 11 0 010 15M15 2a15 15 0 010 20" /></svg>
+          <button type="button" className="wtap-btn" onClick={toggleHide} aria-pressed={hide} aria-label={hide ? 'Show balance' : 'Hide balance'}>{hide ? <IconEyeOff /> : <IconEye />}</button>
         </div>
         <p className="wlabel">{held ? 'Dues you owe' : 'Department balance'}</p>
-        <h2 className="wmoney">{held ? (dues ? naira(owingMonths.length * (dues.rate_kobo || 0)) : '...') : sum ? naira(sum.balance_kobo) : '...'}</h2>
+        <h2 className="wmoney">{hide ? '₦ ••••••' : held ? (dues ? naira(owingMonths.length * (dues.rate_kobo || 0)) : '...') : sum ? naira(sum.balance_kobo) : '...'}</h2>
         <div className="wcard-foot">
           <span>HLVT · Harvesters Lekki</span>
-          {staff && sum?.committed_kobo > 0 && <span>{naira(available)} available</span>}
+          {staff && sum?.committed_kobo > 0 && <span>{hide ? '••••' : naira(available)} available</span>}
         </div>
       </div>
       <div className="actions">

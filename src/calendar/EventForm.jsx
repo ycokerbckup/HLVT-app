@@ -89,7 +89,7 @@ export default function EventForm({ event, date, teams, venues, isAdmin, profile
       footer={<><button form="event-form" className="btn" disabled={busy}>{busy ? 'Saving...' : 'Save'}</button></>}>
       <form id="event-form" className="stack" onSubmit={save}>
         {generated && <p className="note">This is a weekly event. Edits here change this week only. Service times are set in Venues and weekly events.</p>}
-        <ImageCropper existingUrl={picUrl} onChange={setPic} />
+        <ImageCropper existingUrl={picUrl} onChange={(v) => setPic(() => v)} />
         <label>Title<input value={f.title} maxLength={140} onChange={set('title')} required /></label>
         <label>Type<select value={f.type} onChange={set('type')}>{Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         {!generated && (

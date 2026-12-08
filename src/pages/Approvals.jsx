@@ -65,7 +65,7 @@ export default function Approvals() {
 
   return (
     <section className="stack-lg">
-      <PageHead eyebrow="Manage" title="People" />
+      <PageHead title="People" />
       <ManageTabs />
       <div className="tabs">
         {['pending', 'all'].map((t) => (

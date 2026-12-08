@@ -126,7 +126,7 @@ export default function Inventory() {
 
   return (
     <section className="stack-lg">
-      <PageHead eyebrow="Equipment" title="Gear" />
+      <PageHead title="Gear" />
       <div className="stack">
         <div className="tabs" role="tablist">
           {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'tab on' : 'tab'} onClick={() => setTab(k)}>{l}</button>)}

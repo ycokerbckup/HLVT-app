@@ -110,7 +110,7 @@ export default function Calendar() {
 
   return (
     <section className="stack">
-      <PageHead eyebrow="Schedule" title="Calendar" action={actions} />
+      <PageHead title="Calendar" action={actions} />
 
       <div className="group plain">
       <div className="cal-bar">

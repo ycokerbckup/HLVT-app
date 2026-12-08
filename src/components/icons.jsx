@@ -33,3 +33,5 @@ export const IconArrowUp = () => <svg {...P}><path d="M12 19V5M6 11l6-6 6 6" /><
 export const IconArrowDown = () => <svg {...P}><path d="M12 5v14M6 13l6 6 6-6" /></svg>;
 export const IconHeart = () => <svg {...P}><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" /></svg>;
 export const IconChart = () => <svg {...P}><path d="M5 20V10M12 20V4M19 20v-7" /></svg>;
+export const IconEye = () => <svg {...P}><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>;
+export const IconEyeOff = () => <svg {...P}><path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-3.2 4.1M6.3 6.4C3.7 8.1 2 12 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 004.2 4.2" /></svg>;

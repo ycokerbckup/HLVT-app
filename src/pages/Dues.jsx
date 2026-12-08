@@ -10,12 +10,14 @@ const naira = (k) => new Intl.NumberFormat('en-NG', { style: 'currency', currenc
 const iso = (d) => d.toISOString().slice(0, 10);
 const mshort = (m) => new Date(m + 'T12:00:00').toLocaleDateString('en-GB', { month: 'short' });
 const monthStart = (d) => new Date(Date.UTC(d.getFullYear(), d.getMonth(), 1));
-const RANGES = { '3': 'Last 3 months', '6': 'Last 6 months', '12': 'Last 12 months' };
+const short = (k) => { const n = (k || 0) / 100; return n >= 1e6 ? `₦${+(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `₦${+(n / 1e3).toFixed(0)}k` : `₦${n}`; };
+const monthLabel = (m) => new Date(m + 'T12:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+const endOf = (m) => { const d = new Date(m + 'T12:00:00'); return iso(new Date(Date.UTC(d.getFullYear(), d.getMonth() + 1, 0))); };
 
 export default function Dues() {
   const { profile } = useAuth();
   const isHod = profile.role === 'hod';
-  const [range, setRange] = useState('6');
+  const [month, setMonth] = useState('all');
   const [rows, setRows] = useState([]);
   const [months, setMonths] = useState([]);
   const [set, setSet] = useState(null);
@@ -27,21 +29,27 @@ export default function Dues() {
   const load = useCallback(async () => {
     const now = new Date();
     const to = iso(new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 0)));
-    const from = iso(new Date(Date.UTC(now.getFullYear(), now.getMonth() - (Number(range) - 1), 1)));
-    const [r, m, s] = await Promise.all([
-      supabase.rpc('dues_report', { p_from: from, p_to: to }),
+    const floor = iso(new Date(Date.UTC(now.getFullYear(), now.getMonth() - 35, 1)));
+    const st = await supabase.from('dues_settings').select('member_kobo,leader_kobo,start_month').single();
+    if (st.error) return setMsg(friendly(st.error));
+    const start = String(st.data.start_month);
+    const from = start > floor ? start : floor; // all time, up to 36 months back
+    const [r, m] = await Promise.all([
+      supabase.rpc('dues_report', month === 'all' ? { p_from: from, p_to: to } : { p_from: month, p_to: endOf(month) }),
       supabase.rpc('dues_by_month', { p_from: from, p_to: to }),
-      supabase.from('dues_settings').select('member_kobo,leader_kobo,start_month').single(),
     ]);
-    const err = r.error || m.error || s.error;
+    const err = r.error || m.error;
     if (err) return setMsg(friendly(err));
-    setMsg(''); setRows(r.data || []); setMonths(m.data || []); setCur(s.data);
-  }, [range]);
+    setMsg(''); setRows(r.data || []); setMonths(m.data || []); setCur(st.data);
+  }, [month]);
   useEffect(() => { load(); }, [load]);
 
-  const tot = useMemo(() => rows.reduce((a, r) => ({ owing: a.owing + Number(r.owing_kobo), paid: a.paid + Number(r.paid_kobo), people: a.people + (r.owing > 0 ? 1 : 0) }), { owing: 0, paid: 0, people: 0 }), [rows]);
+  const shown = month === 'all' ? months : months.filter((m) => m.month === month);
+  const tot = useMemo(() => shown.reduce((a, m) => ({ got: a.got + Number(m.paid_kobo), exp: a.exp + Number(m.paid_kobo) + Number(m.owing_kobo) }), { got: 0, exp: 0 }), [shown]);
   const owing = rows.filter((r) => r.owing > 0 && r.full_name.toLowerCase().includes(q.toLowerCase())).sort((a, b) => Number(b.owing_kobo) - Number(a.owing_kobo));
-  const maxM = Math.max(1, ...months.map((m) => m.paid + m.owing));
+  const peopleOwing = rows.filter((r) => r.owing > 0).length;
+  const top = Math.max(1, ...months.map((m) => Number(m.paid_kobo) + Number(m.owing_kobo)));
+  const pct = tot.exp ? Math.round((tot.got / tot.exp) * 100) : 0;
 
   async function save(e) {
     e.preventDefault();
@@ -54,31 +62,35 @@ export default function Dues() {
 
   return (
     <section className="stack-lg">
-      <PageHead eyebrow="Department" title="Dues" action={isHod && cur && <button className="icon-btn" aria-label="Dues rates" onClick={() => { setMsg(''); setSet({ member: String(cur.member_kobo / 100), leader: String(cur.leader_kobo / 100), start: String(cur.start_month).slice(0, 7) }); }}><IconGear /></button>} />
-      <div className="seg" role="group" aria-label="Period">
-        {Object.entries(RANGES).map(([k, v]) => <button key={k} type="button" aria-pressed={range === k} onClick={() => setRange(k)}>{k} mo</button>)}
-      </div>
+      <PageHead title="Dues" action={isHod && cur && <button className="icon-btn" aria-label="Dues rates" onClick={() => { setMsg(''); setSet({ member: String(cur.member_kobo / 100), leader: String(cur.leader_kobo / 100), start: String(cur.start_month).slice(0, 7) }); }}><IconGear /></button>} />
+      <select aria-label="Month" value={month} onChange={(e) => setMonth(e.target.value)}>
+        <option value="all">All time</option>
+        {[...months].reverse().map((m) => <option key={m.month} value={m.month}>{monthLabel(m.month)}</option>)}
+      </select>
       {msg && !set && <p className="msg" role="alert">{msg}</p>}
       <div className="stat-grid">
-        <div className="stat"><p className="label">Collected</p><strong>{naira(tot.paid)}</strong></div>
-        <div className="stat"><p className="label">Owing</p><strong>{naira(tot.owing)}</strong></div>
-        <div className="stat"><p className="label">People owing</p><strong>{tot.people}</strong></div>
-        <div className="stat"><p className="label">Rates a month</p><strong>{cur ? `${naira(cur.member_kobo)} / ${naira(cur.leader_kobo)}` : '...'}</strong><span className="hint">member / leader</span></div>
+        <div className="stat"><p className="label">Received</p><strong>{naira(tot.got)}</strong><span className="hint">{pct}% of expected</span></div>
+        <div className="stat"><p className="label">Expected</p><strong>{naira(tot.exp)}</strong></div>
+        <div className="stat warn"><p className="label">Outstanding</p><strong>{naira(tot.exp - tot.got)}</strong></div>
+        <div className="stat"><p className="label">People owing</p><strong>{peopleOwing}</strong>{cur && <span className="hint">{naira(cur.member_kobo)} member, {naira(cur.leader_kobo)} leader</span>}</div>
       </div>
       <div className="card stack">
-        <p className="label">Paid and owing by month</p>
-        <div className="bars" role="img" aria-label="Paid versus owing members each month">
-          {months.map((m) => (
-            <div key={m.month} className="bar-col">
-              <div className="bar-stack" style={{ height: `${((m.paid + m.owing) / maxM) * 100}%` }}>
-                <i className="bar-owing" style={{ flex: m.owing }} />
-                <i className="bar-paid" style={{ flex: m.paid }} />
-              </div>
-              <span className="hint">{mshort(m.month)}</span>
-            </div>
-          ))}
+        <p className="label">Received against expected</p>
+        <div className="gchart" role="img" aria-label="Dues received against expected for each month">
+          <div className="gy"><span>{short(top)}</span><span>{short(top / 2)}</span><span>0</span></div>
+          <div className="gplot">
+            {months.map((m) => {
+              const exp = Number(m.paid_kobo) + Number(m.owing_kobo);
+              return (
+                <button type="button" key={m.month} className={month === m.month ? 'gcol on' : 'gcol'} aria-label={`${monthLabel(m.month)}: received ${naira(m.paid_kobo)} of ${naira(exp)}`} onClick={() => setMonth(month === m.month ? 'all' : m.month)}>
+                  <span className="gbars"><i className="gb exp" style={{ height: `${(exp / top) * 100}%` }} /><i className="gb got" style={{ height: `${(Number(m.paid_kobo) / top) * 100}%` }} /></span>
+                  <span className="hint">{mshort(m.month)}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <p className="hint"><i className="dot paid" /> Paid <i className="dot owing" /> Owing</p>
+        <p className="hint"><i className="dot paid" /> Received <i className="dot exp" /> Expected. Tap a month to focus on it.</p>
       </div>
       <div className="stack">
         <div className="section-title"><p className="label">Who is owing</p></div>

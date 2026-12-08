@@ -60,7 +60,7 @@ export default function Chat() {
 
   return (
     <section className="stack-lg">
-      <PageHead eyebrow="Talk" title="Chat" />
+      <PageHead title="Chat" />
       {msg && !form && <p className="msg" role="alert">{msg}</p>}
       {channels === null && <div className="skeleton" />}
       {channels && channels.length === 0 && <p className="empty">No channels yet.</p>}

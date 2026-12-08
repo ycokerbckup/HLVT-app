@@ -137,7 +137,7 @@ export default function Onboarding() {
   const fw = form ? words(form.content) : 0;
   return (
     <section className="stack-lg">
-      <PageHead eyebrow="Getting started" title="Onboarding" />
+      <PageHead title="Onboarding" />
       {steps && steps.length > 0 && (
         <div className="hero">
           <p className="label">Your progress</p>

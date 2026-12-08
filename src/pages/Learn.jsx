@@ -207,7 +207,7 @@ export default function Learn() {
 
   return (
     <section className="stack-lg">
-      <PageHead eyebrow="Grow" title="Learn" action={isAdmin && <button className="icon-btn" aria-label="Manage YouTube channels" onClick={() => { setMsg(''); setNote(''); setSources(true); }}><IconGear /></button>} />
+      <PageHead title="Learn" action={isAdmin && <button className="icon-btn" aria-label="Manage YouTube channels" onClick={() => { setMsg(''); setNote(''); setSources(true); }}><IconGear /></button>} />
       {msg && !form && !sources && <p className="msg" role="alert">{msg}</p>}
 
       <div className="stack" style={{ gap: 8 }}>

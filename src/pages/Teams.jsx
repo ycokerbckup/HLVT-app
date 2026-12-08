@@ -40,7 +40,7 @@ export default function Teams() {
 
   return (
     <section className="stack-lg">
-      <PageHead eyebrow="Manage" title="Teams" />
+      <PageHead title="Teams" />
       <ManageTabs />
       <form className="add-row" onSubmit={createTeam}>
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="New team name" aria-label="New team name" style={{ margin: 0 }} />

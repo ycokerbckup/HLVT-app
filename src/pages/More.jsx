@@ -14,7 +14,7 @@ export default function More() {
   );
   return (
     <section className="stack-lg">
-      <PageHead eyebrow="Department" title="More" />
+      <PageHead title="More" />
       <div className="stack">
         <div className="section-title"><p className="label">Tools</p></div>
         <div className="group">

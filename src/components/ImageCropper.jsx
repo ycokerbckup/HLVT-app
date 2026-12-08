@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-const W = 320, H = 180; // 16:9 frame on screen; exported at 1200x675
-
 // Pick a photo, drag to reposition, slide to zoom. onChange gets a function that renders the crop to a JPEG blob (or null when cleared).
-export default function ImageCropper({ existingUrl, onChange }) {
+export default function ImageCropper({ existingUrl, onChange, w: W = 320, h: H = 180, outW = 1200, outH = 675, round = false }) {
   const cv = useRef(null);
   const [img, setImg] = useState(null);
   const [zoom, setZoom] = useState(1);
@@ -26,8 +24,8 @@ export default function ImageCropper({ existingUrl, onChange }) {
   useEffect(() => {
     if (!img) return onChange(removed ? 'remove' : null);
     onChange(() => new Promise((res, rej) => {
-      const c = document.createElement('canvas'); c.width = 1200; c.height = 675;
-      const k = 1200 / W, g = geom(img.width, img.height, zoom, off, k);
+      const c = document.createElement('canvas'); c.width = outW; c.height = outH;
+      const k = outW / W, g = geom(img.width, img.height, zoom, off, k);
       c.getContext('2d').drawImage(img, g.dx, g.dy, g.dw, g.dh);
       c.toBlob((b) => (b ? res(b) : rej(new Error('image'))), 'image/jpeg', 0.85);
     }));
@@ -49,11 +47,11 @@ export default function ImageCropper({ existingUrl, onChange }) {
     <div className="stack">
       {img ? (
         <>
-          <canvas ref={cv} width={W * 2} height={H * 2} className="crop" style={{ aspectRatio: '16 / 9' }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="Drag to reposition the picture" />
+          <canvas ref={cv} width={W * 2} height={H * 2} className={round ? 'crop round' : 'crop'} style={{ aspectRatio: `${W} / ${H}` }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="Drag to reposition the picture" />
           <label className="range">Zoom<input type="range" min="1" max="3" step="0.05" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} /></label>
           <p className="hint">Drag the picture to choose what shows.</p>
         </>
-      ) : existingUrl && !removed ? <img className="crop" src={existingUrl} alt="" style={{ aspectRatio: '16 / 9', objectFit: 'cover' }} /> : null}
+      ) : existingUrl && !removed ? <img className={round ? 'crop round' : 'crop'} src={existingUrl} alt="" style={{ aspectRatio: `${W} / ${H}`, objectFit: 'cover' }} /> : null}
       <div className="btn-row">
         <label className="btn sm ghost" style={{ cursor: 'pointer' }}>{show ? 'Change picture' : 'Add a picture'}<input type="file" accept="image/*" hidden onChange={pick} /></label>
         {show && <button type="button" className="btn sm ghost" onClick={() => { setImg(null); setRemoved(true); }}>Remove</button>}

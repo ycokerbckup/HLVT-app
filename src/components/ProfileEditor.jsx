@@ -3,25 +3,10 @@ import { useAuth } from '../auth';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import Avatar from './Avatar';
+import Sheet from './Sheet';
+import ImageCropper from './ImageCropper';
 
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-// Shrinks a photo to a 256px square JPEG in the browser so uploads stay tiny.
-function shrink(file) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      const s = Math.min(img.width, img.height), c = document.createElement('canvas');
-      c.width = c.height = 256;
-      c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
-      URL.revokeObjectURL(url);
-      c.toBlob((b) => (b ? resolve(b) : reject(new Error('image'))), 'image/jpeg', 0.85);
-    };
-    img.onerror = () => reject(new Error('image'));
-    img.src = url;
-  });
-}
 
 export default function ProfileEditor() {
   const { profile, refresh } = useAuth();
@@ -35,20 +20,20 @@ export default function ProfileEditor() {
     if (error) throw error;
     await refresh();
   }
-  async function pick(e) {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
+  const [crop, setCrop] = useState(false);
+  const [pic, setPic] = useState(null);
+  async function savePic() {
     setBusy(true); setMsg('');
     try {
-      const blob = await shrink(file);
+      const blob = await pic();
       const path = `${profile.id}/avatar-${Date.now()}.jpg`;
       const up = await supabase.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
       if (up.error) throw up.error;
       const old = profile.avatar_path;
       await call({ p_avatar: path });
       if (old) supabase.storage.from('avatars').remove([old]);
-    } catch (err) { setMsg(err.message === 'image' ? 'That file is not a picture we can read.' : friendly(err)); }
+      setCrop(false);
+    } catch (err) { setMsg(friendly(err)); }
     setBusy(false);
   }
   async function dropPic() {
@@ -67,13 +52,14 @@ export default function ProfileEditor() {
       <div className="avatar-edit">
         <Avatar id={profile.id} name={profile.full_name} path={profile.avatar_path} />
         <div className="stack" style={{ gap: 6 }}>
-          <label className="btn sm ghost" style={{ cursor: 'pointer' }}>
-            {profile.avatar_path ? 'Change picture' : 'Add a picture'}
-            <input type="file" accept="image/*" hidden disabled={busy} onChange={pick} />
-          </label>
+          <button type="button" className="btn sm ghost" onClick={() => { setMsg(''); setPic(null); setCrop(true); }}>{profile.avatar_path ? 'Change picture' : 'Add a picture'}</button>
           {profile.avatar_path && <button type="button" className="link-btn" disabled={busy} onClick={dropPic}>Remove picture</button>}
         </div>
       </div>
+      <Sheet open={crop} onClose={() => setCrop(false)} title="Profile picture" footer={<button className="btn" disabled={busy || typeof pic !== 'function'} onClick={savePic}>{busy ? 'Saving...' : 'Use this picture'}</button>}>
+        <ImageCropper onChange={(v) => setPic(() => v)} w={260} h={260} outW={256} outH={256} round />
+        {msg && <p className="msg" role="alert">{msg}</p>}
+      </Sheet>
       <div>
         <p className="label">Birthday</p>
         <p className="hint">Your team is reminded on the day so they can wish you well. No year is stored.</p>
