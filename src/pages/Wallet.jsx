@@ -109,7 +109,7 @@ export default function Wallet() {
         <p className="label">{held ? 'Your dues' : 'Department balance'}</p>
         <h2 className="money">{held ? (dues ? naira(owingMonths.length * (dues.rate_kobo || 0)) : '...') : sum ? naira(sum.balance_kobo) : '...'}</h2>
         {staff && sum?.committed_kobo > 0 && <p className="hint">{naira(sum.committed_kobo)} is reserved for withdrawals. {naira(available)} available.</p>}
-        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <div className="btn-row">
           {dues?.applies && <button className="btn sm hero-btn" onClick={() => { setMsg(''); setDue({ months: Math.max(1, Math.min(owingMonths.length || 1, maxMonths)) }); }}>{owingMonths.length ? `Pay dues · ${naira(owingMonths.length * dues.rate_kobo)}` : 'Pay dues ahead'}</button>}
           {isAdmin && <Link className="btn sm hero-btn" to="/dues">Dues tracker</Link>}
           {!held && <button className="btn sm hero-btn" onClick={() => { setMsg(''); setGive({ amount: '', purpose: 'equipment', note: '' }); }}>Give</button>}
@@ -199,9 +199,9 @@ export default function Wallet() {
           <div className="stack">
             <p className="hint">{naira(dues.rate_kobo)} a month. Owed months are paid first, then months ahead (up to 12 ahead).</p>
             <div className="between">
-              <button type="button" className="icon-btn" aria-label="Fewer months" disabled={due.months <= 1} onClick={() => setDue({ months: due.months - 1 })}>−</button>
+              <button type="button" className="step-btn" aria-label="Fewer months" disabled={due.months <= 1} onClick={() => setDue({ months: due.months - 1 })}>−</button>
               <strong>{due.months} month{due.months > 1 ? 's' : ''}</strong>
-              <button type="button" className="icon-btn" aria-label="More months" disabled={due.months >= maxMonths} onClick={() => setDue({ months: due.months + 1 })}>+</button>
+              <button type="button" className="step-btn" aria-label="More months" disabled={due.months >= maxMonths} onClick={() => setDue({ months: due.months + 1 })}>+</button>
             </div>
             <div className="pill-row">{unpaid.slice(0, due.months).map((m) => <span key={m.month} className={m.status === 'owing' ? 'pill on' : 'pill'}>{mlabel(m.month)}</span>)}</div>
             {msg && <p className="msg" role="alert">{msg}</p>}

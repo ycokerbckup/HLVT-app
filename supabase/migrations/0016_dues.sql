@@ -144,7 +144,8 @@ begin
   if not private.is_hod() then raise exception 'not_allowed'; end if;
   if p_member < 0 or p_leader < 0 then raise exception 'dues_bad_amount'; end if;
   update public.dues_settings set member_kobo = p_member, leader_kobo = p_leader,
-    start_month = date_trunc('month', p_start)::date, updated_by = (select auth.uid()), updated_at = now();
+    start_month = date_trunc('month', p_start)::date, updated_by = (select auth.uid()), updated_at = now()
+  where id;
 end;
 $$;
 

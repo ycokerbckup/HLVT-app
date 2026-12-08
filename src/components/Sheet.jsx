@@ -3,15 +3,18 @@ import { useEffect, useRef } from 'react';
 // Bottom sheet on phones, centred dialog on larger screens.
 export default function Sheet({ open, onClose, title, children, footer, actions }) {
   const ref = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  // depends only on `open`: an inline onClose changes every render and would re-focus the dialog on each keystroke
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const onKey = (e) => e.key === 'Escape' && onClose();
+    const onKey = (e) => e.key === 'Escape' && closeRef.current();
     window.addEventListener('keydown', onKey);
     ref.current?.focus();
     return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
   return (
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
