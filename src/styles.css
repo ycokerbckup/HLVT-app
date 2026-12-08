@@ -384,3 +384,12 @@ input[type=file] { padding: 10px 12px; }
 .item.check.locked { opacity: .55; }
 .step-open { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 0; font: inherit; text-align: left; color: var(--ink); background: none; border: 0; cursor: pointer; }
 .step-link { align-self: flex-start; }
+/* wallet */
+.money + .hint { margin-top: 6px; }
+.money { font-family: var(--display); font-size: clamp(2.2rem, 11vw, 3rem); line-height: 1.05; margin: 4px 0 0; letter-spacing: -.02em; }
+.hero-btn { margin-top: 16px; background: var(--on-ink); color: var(--ink); border-color: transparent; }
+.amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amt.in { color: var(--ok); }
+.wd-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.msg.ok { color: var(--ok); }
+.item-main .row-actions { margin-top: 8px; }

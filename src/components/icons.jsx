@@ -27,3 +27,4 @@ export const IconFile = () => <svg {...P}><path d="M7 3h7l5 5v12a1 1 0 01-1 1H7a
 export const IconLink = () => <svg {...P}><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" /></svg>;
 export const IconNote = () => <svg {...P}><path d="M5 4h14v12l-4 4H5zM15 20v-4h4M8 9h8M8 13h5" /></svg>;
 export const IconRefresh = () => <svg {...P}><path d="M20 11a8 8 0 00-14.6-3M4 4v4h4M4 13a8 8 0 0014.6 3M20 20v-4h-4" /></svg>;
+export const IconWallet = () => <svg {...P}><path d="M4 7a2 2 0 012-2h11v3M4 7v11a2 2 0 002 2h13a1 1 0 001-1v-9a1 1 0 00-1-1H6a2 2 0 01-2-2z" /><circle cx="16" cy="14.5" r="1.1" fill="currentColor" /></svg>;
