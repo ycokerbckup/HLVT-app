@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import Sheet from '../components/Sheet';
+import ImageCropper from '../components/ImageCropper';
 import { TYPES, toInput, parseCoords } from './lib';
 
 export default function EventForm({ event, date, teams, venues, isAdmin, profile, onClose, onSaved }) {
@@ -15,6 +16,9 @@ export default function EventForm({ event, date, teams, venues, isAdmin, profile
     starts_at: `${date}T18:00`, call_at: '', ends_at: '', team_id: isAdmin ? '' : teams[0]?.id || '',
   });
   const [paste, setPaste] = useState('');
+  const [pic, setPic] = useState(null);
+  const [extra, setExtra] = useState([]);
+  const picUrl = event?.image_path ? supabase.storage.from('event-images').getPublicUrl(event.image_path).data.publicUrl : null;
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -44,9 +48,37 @@ export default function EventForm({ event, date, teams, venues, isAdmin, profile
       if (row.call_at && row.call_at > row.starts_at) { setBusy(false); return setMsg('Set the call time at or before the start time.'); }
     }
     if ((row.lat === null) !== (row.lng === null)) { setBusy(false); return setMsg('Set both latitude and longitude, or neither.'); }
-    const { error } = event
-      ? await supabase.from('events').update(row).eq('id', event.id)
-      : await supabase.from('events').insert({ ...row, created_by: profile.id });
+    try {
+      if (typeof pic === 'function') {
+        const blob = await pic();
+        const path = `${profile.id}/${crypto.randomUUID()}.jpg`;
+        const up = await supabase.storage.from('event-images').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+        if (up.error) throw up.error;
+        if (event?.image_path) supabase.storage.from('event-images').remove([event.image_path]);
+        row.image_path = path;
+      } else if (pic === 'remove') {
+        if (event?.image_path) supabase.storage.from('event-images').remove([event.image_path]);
+        row.image_path = null;
+      }
+    } catch (err) { setBusy(false); return setMsg(err.message === 'image' ? 'That picture could not be read.' : friendly(err)); }
+    let error;
+    if (event) ({ error } = await supabase.from('events').update(row).eq('id', event.id));
+    else {
+      // extra dates become separate linked events with the same time of day, so each date can have its own roster and attendance
+      const dates = [...new Set(extra.filter(Boolean))].sort();
+      const base = new Date(row.starts_at);
+      const series_id = dates.length ? crypto.randomUUID() : null;
+      const rows = [{ ...row, created_by: profile.id, series_id }];
+      for (const d of dates) {
+        const [y, m, dd] = d.split('-').map(Number);
+        const start = new Date(base); start.setFullYear(y, m - 1, dd);
+        const shift = start - base;
+        rows.push({ ...row, created_by: profile.id, series_id, starts_at: start.toISOString(),
+          call_at: row.call_at ? new Date(new Date(row.call_at).getTime() + shift).toISOString() : null,
+          ends_at: row.ends_at ? new Date(new Date(row.ends_at).getTime() + shift).toISOString() : null });
+      }
+      ({ error } = await supabase.from('events').insert(rows));
+    }
     setBusy(false);
     if (error) return setMsg(friendly(error));
     onSaved();
@@ -57,6 +89,7 @@ export default function EventForm({ event, date, teams, venues, isAdmin, profile
       footer={<><button form="event-form" className="btn" disabled={busy}>{busy ? 'Saving...' : 'Save'}</button></>}>
       <form id="event-form" className="stack" onSubmit={save}>
         {generated && <p className="note">This is a weekly event. Edits here change this week only. Service times are set in Venues and weekly events.</p>}
+        <ImageCropper existingUrl={picUrl} onChange={setPic} />
         <label>Title<input value={f.title} maxLength={140} onChange={set('title')} required /></label>
         <label>Type<select value={f.type} onChange={set('type')}>{Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         {!generated && (
@@ -65,6 +98,18 @@ export default function EventForm({ event, date, teams, venues, isAdmin, profile
             <label>Call time (optional)<input type="datetime-local" value={f.call_at} max={f.starts_at} onChange={set('call_at')} /></label>
             <label>Ends (optional)<input type="datetime-local" value={f.ends_at} min={f.starts_at} onChange={set('ends_at')} /></label>
           </>
+        )}
+        {!event && !generated && (
+          <div className="stack">
+            {extra.map((d, i) => (
+              <div className="date-chip" key={i}>
+                <input type="date" aria-label={`Extra date ${i + 1}`} value={d} onChange={(e) => setExtra(extra.map((x, j) => (j === i ? e.target.value : x)))} />
+                <button type="button" className="icon-btn" aria-label="Remove date" onClick={() => setExtra(extra.filter((_, j) => j !== i))}>×</button>
+              </div>
+            ))}
+            <button type="button" className="btn sm ghost" onClick={() => setExtra([...extra, ''])}>+ Add another date</button>
+            {extra.length > 0 && <p className="hint">Same time on each date, for example the 20th, 22nd and 23rd. Each date is its own event.</p>}
+          </div>
         )}
         <label className="check"><input type="checkbox" checked={!!f.is_online} onChange={(e) => setF({ ...f, is_online: e.target.checked })} /> Online meeting (members check in from anywhere, no location needed)</label>
         <label>Venue

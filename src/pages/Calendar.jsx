@@ -173,11 +173,15 @@ export default function Calendar() {
         )}>
         {open && (
           <div className="stack">
+            {open.image_path && <img className="ev-cover" src={supabase.storage.from('event-images').getPublicUrl(open.image_path).data.publicUrl} alt="" />}
             <div className="meta">
               <span className="chip">{TYPES[open.type]}</span>
               <span className="chip">{open.team ? open.team.name : 'Everyone'}</span>
             </div>
             <p className="detail-day">{fmtDay(open.starts_at)}{open.sessions.length === 0 && ` · ${fmtTime(open.starts_at)}${open.ends_at ? ` to ${fmtTime(open.ends_at)}` : ''}`}</p>
+            {open.series_id && events.filter((x) => x.series_id === open.series_id && x.id !== open.id).length > 0 && (
+              <p className="hint">Also on {events.filter((x) => x.series_id === open.series_id && x.id !== open.id).map((x) => new Date(x.starts_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })).join(', ')}</p>
+            )}
             {open.call_at && open.sessions.length === 0 && <p className="hint"><strong>Call time {fmtTime(open.call_at)}</strong></p>}
             {open.venue && (
               <div>
