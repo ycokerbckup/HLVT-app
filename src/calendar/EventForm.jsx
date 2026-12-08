@@ -7,11 +7,11 @@ import { TYPES, toInput, parseCoords } from './lib';
 export default function EventForm({ event, date, teams, venues, isAdmin, profile, onClose, onSaved }) {
   const generated = !!event?.template_id; // service days: times come from the weekly event
   const [f, setF] = useState(() => event ? {
-    type: event.type, title: event.title, description: event.description || '', venue_id: event.venue_id || '', venue: event.venue || '',
+    type: event.type, title: event.title, description: event.description || '', venue_id: event.venue_id || '', is_online: !!event.is_online, venue: event.venue || '',
     lat: event.lat ?? '', lng: event.lng ?? '', radius_m: event.radius_m, starts_at: toInput(event.starts_at),
     call_at: toInput(event.call_at), ends_at: toInput(event.ends_at), team_id: event.team_id || '',
   } : {
-    type: 'meeting', title: '', description: '', venue_id: '', venue: '', lat: '', lng: '', radius_m: 150,
+    type: 'meeting', title: '', description: '', is_online: false, venue_id: '', venue: '', lat: '', lng: '', radius_m: 150,
     starts_at: `${date}T18:00`, call_at: '', ends_at: '', team_id: isAdmin ? '' : teams[0]?.id || '',
   });
   const [paste, setPaste] = useState('');
@@ -35,7 +35,7 @@ export default function EventForm({ event, date, teams, venues, isAdmin, profile
     const row = {
       type: f.type, title: f.title.trim(), description: f.description.trim() || null, venue: f.venue.trim() || null,
       venue_id: f.venue_id || null, lat: f.lat === '' ? null : Number(f.lat), lng: f.lng === '' ? null : Number(f.lng),
-      radius_m: Number(f.radius_m) || 150, team_id: f.team_id || null,
+      radius_m: Number(f.radius_m) || 150, team_id: f.team_id || null, is_online: !!f.is_online,
     };
     if (!generated) {
       row.starts_at = new Date(f.starts_at).toISOString();
@@ -66,6 +66,7 @@ export default function EventForm({ event, date, teams, venues, isAdmin, profile
             <label>Ends (optional)<input type="datetime-local" value={f.ends_at} min={f.starts_at} onChange={set('ends_at')} /></label>
           </>
         )}
+        <label className="check"><input type="checkbox" checked={!!f.is_online} onChange={(e) => setF({ ...f, is_online: e.target.checked })} /> Online meeting (members check in from anywhere, no location needed)</label>
         <label>Venue
           <select value={f.venue_id} onChange={pickVenue}>
             <option value="">Other place</option>

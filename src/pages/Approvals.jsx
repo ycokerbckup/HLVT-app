@@ -4,6 +4,9 @@ import { friendly } from '../errors';
 import { ROLE_LABEL } from '../auth';
 import PageHead from '../components/PageHead';
 import ManageTabs from '../components/ManageTabs';
+import Sheet from '../components/Sheet';
+
+const todayIso = () => new Date().toISOString().slice(0, 10);
 
 const PAGE = 20;
 
@@ -14,6 +17,9 @@ export default function Approvals() {
   const [more, setMore] = useState(false);
   const [from, setFrom] = useState('');
   const [msg, setMsg] = useState('');
+  const [away, setAway] = useState({});
+  const [una, setUna] = useState(null);
+  const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     let q = supabase.from('profiles').select('*').order('created_at', { ascending: false }).range(page * PAGE, page * PAGE + PAGE);
@@ -22,11 +28,27 @@ export default function Approvals() {
     const { data, error } = await q;
     if (error) return setMsg(friendly(error));
     setMsg(''); setMore(data.length > PAGE); setRows(data.slice(0, PAGE));
+    const u = await supabase.from('member_unavailability').select('profile_id,starts_on,ends_on').or(`ends_on.is.null,ends_on.gte.${todayIso()}`);
+    setAway(Object.fromEntries((u.data || []).map((x) => [x.profile_id, x])));
   }, [tab, page, from]);
   useEffect(() => { load(); }, [load]);
 
   async function update(id, patch) {
     const { error } = await supabase.from('profiles').update(patch).eq('id', id);
+    if (error) return setMsg(friendly(error));
+    load();
+  }
+
+  async function markAway(e) {
+    e.preventDefault();
+    setBusy(true); setMsg('');
+    const { error } = await supabase.rpc('set_unavailable', { p_profile: una.id, p_from: una.from, p_to: una.to || null, p_note: una.note.trim() || null });
+    setBusy(false);
+    if (error) return setMsg(friendly(error));
+    setUna(null); load();
+  }
+  async function back(id) {
+    const { error } = await supabase.rpc('end_unavailable', { p_profile: id });
     if (error) return setMsg(friendly(error));
     load();
   }
@@ -42,7 +64,7 @@ export default function Approvals() {
           </button>
         ))}
       </div>
-      {msg && <p className="msg" role="alert">{msg}</p>}
+      {msg && !una && <p className="msg" role="alert">{msg}</p>}
       {rows.length === 0 && <p className="empty">{tab === 'pending' ? 'Nobody is waiting for approval.' : 'No members yet.'}</p>}
       {rows.length > 0 && (
         <div className="group">
@@ -57,7 +79,11 @@ export default function Approvals() {
                     {Object.entries(ROLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   </select>
                 ) : <span className="hint">{ROLE_LABEL[r.role]}</span>}
+                {away[r.id] && <span className="badge soft">Unavailable{away[r.id].ends_on ? ` until ${new Date(away[r.id].ends_on + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}</span>}
               </span>
+              {r.status === 'active' && (away[r.id]
+                ? <button className="link-btn" onClick={() => back(r.id)}>Available again</button>
+                : <button className="link-btn" onClick={() => { setMsg(''); setUna({ id: r.id, name: r.full_name, from: todayIso(), to: '', note: '' }); }}>Unavailable</button>)}
               {r.status === 'pending' && <button className="btn sm" onClick={() => update(r.id, { status: 'active' })}>Approve</button>}
               {r.status === 'active' && r.role === 'assimilation_member' && <button className="btn sm" onClick={() => update(r.id, { role: 'member' })}>Promote</button>}
               {r.status === 'active' && r.role !== 'assimilation_member' && <button className="link-btn" onClick={() => update(r.id, { status: 'suspended' })}>Hold</button>}
@@ -72,6 +98,17 @@ export default function Approvals() {
           <button className="link-btn" disabled={!more} onClick={() => setPage(page + 1)}>Next</button>
         </div>
       )}
+      <Sheet open={!!una} onClose={() => setUna(null)} title="Mark unavailable" footer={<button className="btn" form="una-form" disabled={busy}>{busy ? 'Saving...' : 'Save'}</button>}>
+        {una && (
+          <form id="una-form" className="stack" onSubmit={markAway}>
+            <p className="hint">{una.name} is skipped for rosters and attendance, and dues are paused for months they are away the whole time.</p>
+            <label>From<input type="date" value={una.from} onChange={(e) => setUna({ ...una, from: e.target.value })} required /></label>
+            <label>Until (leave empty if not known)<input type="date" value={una.to} min={una.from} onChange={(e) => setUna({ ...una, to: e.target.value })} /></label>
+            <label>Note (optional)<input value={una.note} maxLength={200} onChange={(e) => setUna({ ...una, note: e.target.value })} /></label>
+            {msg && <p className="msg" role="alert">{msg}</p>}
+          </form>
+        )}
+      </Sheet>
     </section>
   );
 }

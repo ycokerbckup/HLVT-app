@@ -7,12 +7,13 @@ import PageHead from '../components/PageHead';
 import { IconChevron } from '../components/icons';
 import { fmtStamp, fmtDay, duty } from '../calendar/lib';
 import CheckIn from '../calendar/CheckIn';
+import { AdminDashboard, LeadDashboard } from '../components/Dashboards';
 
 const svc = (nos) => (nos?.length ? `Service${nos.length > 1 ? 's' : ''} ${nos.join(' & ')}` : '');
 const hour = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 
 export default function Home() {
-  const { profile } = useAuth();
+  const { profile, isAdmin } = useAuth();
   const [items, setItems] = useState([]);
   const [next, setNext] = useState(null);
   const [duties, setDuties] = useState([]);
@@ -64,6 +65,7 @@ export default function Home() {
     <section className="stack-lg">
       <PageHead eyebrow={`${ROLE_LABEL[profile.role]} · ${hour()}`} title={profile.full_name.split(' ')[0] || 'Welcome'} />
       {msg && <p className="msg" role="alert">{msg}</p>}
+      {isAdmin ? <AdminDashboard /> : <LeadDashboard />}
 
       {!loaded && <div className="skeleton" style={{ height: 150 }} />}
       {next && (

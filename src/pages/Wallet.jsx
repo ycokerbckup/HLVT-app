@@ -5,11 +5,14 @@ import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import PageHead from '../components/PageHead';
 import Sheet from '../components/Sheet';
+import { Link } from 'react-router-dom';
 import { IconPlus, IconGear, IconRefresh } from '../components/icons';
 
 const naira = (k) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', minimumFractionDigits: k % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(k / 100);
 const when = (iso) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
-const PURPOSES = { dues: 'Department dues', equipment: 'Equipment fund', event: 'Event or outreach', other: 'Other' };
+const LABELS = { dues: 'Dues', equipment: 'Equipment fund', event: 'Event or outreach', other: 'Other' };
+const PURPOSES = { equipment: 'Equipment fund', event: 'Event or outreach', other: 'Other' };
+const mlabel = (m) => new Date(m + 'T12:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
 const KIND = { contribution: 'Contribution', fee: 'Paystack fee', withdrawal: 'Withdrawal' };
 const STATUS = { requested: 'Awaiting HOD', approved: 'Approved', rejected: 'Declined', disbursed: 'Withdrawn', cancelled: 'Cancelled' };
 const QUICK = [1000, 2000, 5000, 10000];
@@ -27,26 +30,30 @@ export default function Wallet() {
   const [banner, setBanner] = useState('');
   const [busy, setBusy] = useState(false);
   const [give, setGive] = useState(null);
+  const [dues, setDues] = useState(null);
+  const [due, setDue] = useState(null);
   const [req, setReq] = useState(null);
   const [decline, setDecline] = useState(null);
   const [setup, setSetup] = useState(null);
   const [params, setParams] = useSearchParams();
   const isTreasurer = treasurers.some((t) => t.profile_id === profile.id);
   const staff = isAdmin || isTreasurer;
+  const held = profile.status === 'suspended';
 
   const load = useCallback(async () => {
-    const [s, t, p, l, w] = await Promise.all([
+    const [s, t, p, l, w, d] = await Promise.all([
       supabase.rpc('wallet_summary'),
       supabase.from('wallet_treasurers').select('profile_id,p:profile_id(full_name)'),
       supabase.from('wallet_payments').select('id,amount_kobo,purpose,status,created_at,reference').eq('profile_id', profile.id).order('created_at', { ascending: false }).limit(30),
       supabase.from('wallet_ledger').select('id,kind,direction,amount_kobo,memo,created_at,who:profile_id(full_name)').order('created_at', { ascending: false }).limit(100),
       supabase.from('wallet_withdrawals').select('id,amount_kobo,reason,status,created_at,decision_note,requested_by,by:requested_by(full_name)').order('created_at', { ascending: false }).limit(50),
+      supabase.rpc('my_dues'),
     ]);
     const err = s.error || t.error || p.error || l.error || w.error;
     if (err) return setMsg(friendly(err));
     setMsg('');
     setSum((s.data && s.data[0]) || { balance_kobo: 0, committed_kobo: 0 });
-    setTreasurers(t.data || []); setMine(p.data || []); setLedger(l.data || []); setWds(w.data || []);
+    setTreasurers(t.data || []); setMine(p.data || []); setLedger(l.data || []); setWds(w.data || []); setDues(d.data || null);
   }, [profile.id]);
   useEffect(() => { load(); }, [load]);
 
@@ -65,6 +72,15 @@ export default function Wallet() {
     e.preventDefault();
     setBusy(true); setMsg('');
     const { data, error } = await supabase.functions.invoke('wallet-pay', { body: { action: 'init', amount_naira: Number(give.amount), purpose: give.purpose, note: give.note } });
+    if (error || !data?.ok) { setBusy(false); return setMsg(friendly(new Error(data?.error || 'wallet_pay_failed'))); }
+    window.location.href = data.url;
+  }
+  const owingMonths = (dues?.months || []).filter((m) => m.status === 'owing');
+  const unpaid = (dues?.months || []).filter((m) => m.status === 'owing' || m.status === 'upcoming');
+  const maxMonths = Math.min(unpaid.length, owingMonths.length + 12);
+  async function startDues() {
+    setBusy(true); setMsg('');
+    const { data, error } = await supabase.functions.invoke('wallet-pay', { body: { action: 'init', kind: 'dues', months: due.months } });
     if (error || !data?.ok) { setBusy(false); return setMsg(friendly(new Error(data?.error || 'wallet_pay_failed'))); }
     window.location.href = data.url;
   }
@@ -90,13 +106,18 @@ export default function Wallet() {
     <section className="stack-lg">
       <PageHead eyebrow="Department" title="Wallet" action={isHod && <button className="icon-btn" aria-label="Choose the treasurer" onClick={() => { setMsg(''); setSetup({ pick: '', people: null }); supabase.from('profiles').select('id,full_name').eq('status', 'active').neq('role', 'hod').order('full_name').then(({ data }) => setSetup({ pick: '', people: data || [] })); }}><IconGear /></button>} />
       <div className="hero">
-        <p className="label">Department balance</p>
-        <h2 className="money">{sum ? naira(sum.balance_kobo) : '...'}</h2>
+        <p className="label">{held ? 'Your dues' : 'Department balance'}</p>
+        <h2 className="money">{held ? (dues ? naira(owingMonths.length * (dues.rate_kobo || 0)) : '...') : sum ? naira(sum.balance_kobo) : '...'}</h2>
         {staff && sum?.committed_kobo > 0 && <p className="hint">{naira(sum.committed_kobo)} is reserved for withdrawals. {naira(available)} available.</p>}
-        <button className="btn sm hero-btn" onClick={() => { setMsg(''); setGive({ amount: '', purpose: 'dues', note: '' }); }}>Give</button>
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          {dues?.applies && <button className="btn sm hero-btn" onClick={() => { setMsg(''); setDue({ months: Math.max(1, Math.min(owingMonths.length || 1, maxMonths)) }); }}>{owingMonths.length ? `Pay dues · ${naira(owingMonths.length * dues.rate_kobo)}` : 'Pay dues ahead'}</button>}
+          {isAdmin && <Link className="btn sm hero-btn" to="/dues">Dues tracker</Link>}
+          {!held && <button className="btn sm hero-btn" onClick={() => { setMsg(''); setGive({ amount: '', purpose: 'equipment', note: '' }); }}>Give</button>}
+        </div>
+        {dues?.applies && <p className="hint">{owingMonths.length ? `You owe ${owingMonths.length} month${owingMonths.length > 1 ? 's' : ''} of dues.` : 'Your dues are up to date.'}</p>}
       </div>
       {banner && <p className="msg ok" role="status">{banner}</p>}
-      {msg && !give && !req && !decline && !setup && <p className="msg" role="alert">{msg}</p>}
+      {msg && !give && !due && !req && !decline && !setup && <p className="msg" role="alert">{msg}</p>}
       {tabs.length > 1 && (
         <div className="tabs" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'tab on' : 'tab'} onClick={() => setTab(k)}>{l}</button>)}</div>
       )}
@@ -108,7 +129,7 @@ export default function Wallet() {
             <div className="group">
               {mine.map((p) => (
                 <div className="item pad" key={p.id}>
-                  <span className="item-main"><strong>{naira(p.amount_kobo)}</strong><span className="hint">{PURPOSES[p.purpose]} · {when(p.created_at)}</span></span>
+                  <span className="item-main"><strong>{naira(p.amount_kobo)}</strong><span className="hint">{LABELS[p.purpose]} · {when(p.created_at)}</span></span>
                   {p.status === 'success' && <span className="badge soft">Received</span>}
                   {p.status === 'failed' && <span className="badge warn">Failed</span>}
                   {p.status === 'pending' && <button className="link-btn" disabled={busy} onClick={() => recheck(p.reference)}><IconRefresh />Check</button>}
@@ -171,6 +192,22 @@ export default function Wallet() {
           )}
         </div>
       )}
+
+      <Sheet open={!!due} onClose={() => setDue(null)} title="Pay dues"
+        footer={<button className="btn" disabled={busy || !due || maxMonths < 1} onClick={startDues}>{busy ? 'Opening Paystack...' : `Pay ${due ? naira(due.months * (dues?.rate_kobo || 0)) : ''}`}</button>}>
+        {due && dues && (
+          <div className="stack">
+            <p className="hint">{naira(dues.rate_kobo)} a month. Owed months are paid first, then months ahead (up to 12 ahead).</p>
+            <div className="between">
+              <button type="button" className="icon-btn" aria-label="Fewer months" disabled={due.months <= 1} onClick={() => setDue({ months: due.months - 1 })}>−</button>
+              <strong>{due.months} month{due.months > 1 ? 's' : ''}</strong>
+              <button type="button" className="icon-btn" aria-label="More months" disabled={due.months >= maxMonths} onClick={() => setDue({ months: due.months + 1 })}>+</button>
+            </div>
+            <div className="pill-row">{unpaid.slice(0, due.months).map((m) => <span key={m.month} className={m.status === 'owing' ? 'pill on' : 'pill'}>{mlabel(m.month)}</span>)}</div>
+            {msg && <p className="msg" role="alert">{msg}</p>}
+          </div>
+        )}
+      </Sheet>
 
       <Sheet open={!!give} onClose={() => setGive(null)} title="Give"
         footer={<button className="btn" form="give-form" disabled={busy || !(Number(give?.amount) >= 100)}>{busy ? 'Opening Paystack...' : 'Continue to Paystack'}</button>}>

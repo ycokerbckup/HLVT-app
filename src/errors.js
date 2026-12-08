@@ -50,6 +50,13 @@ const MAP = [
   [/cover_own/i, 'You cannot cover your own slot.'],
   [/cover_already_on/i, 'You are already on this roster. Ask a lead to adjust it.'],
   [/cover_one_open_idx|cover_requests.*duplicate/i, 'You already asked for cover on this one.'],
+  [/dues_not_set/i, 'Dues rates have not been set yet. Ask the HOD.'],
+  [/dues_not_applicable/i, 'Dues do not apply to your account right now.'],
+  [/dues_bad_count/i, 'Pick how many months to pay.'],
+  [/dues_bad_range|dues_bad_amount/i, 'That dues amount or date range is not valid.'],
+  [/roster_unavailable/i, 'This person is marked unavailable for those dates.'],
+  [/unavailable_bad_range/i, 'Pick a valid date range. The end cannot be before the start.'],
+  [/attendance_not_online/i, 'This is not an online meeting.'],
 ];
 
 export function friendly(err) {

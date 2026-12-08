@@ -16,12 +16,31 @@ import More from './pages/More';
 import Inventory from './pages/Inventory';
 import Learn from './pages/Learn';
 import Wallet from './pages/Wallet';
+import Dues from './pages/Dues';
+import Held from './pages/Held';
 import Onboarding from './pages/Onboarding';
 import Sheet from './components/Sheet';
 import { IconHome, IconNews, IconCalendar, IconChat, IconMore, IconMonitor, IconSun, IconMoon } from './components/icons';
 
 function Loading() {
   return <div className="center"><div className="spinner" role="status" aria-label="Loading" /></div>;
+}
+
+function HeldShell() {
+  const { profile, signOut } = useAuth();
+  return (
+    <div className="shell">
+      {APP_ENV !== 'production' && <div className="envbar">Staging build. Test data only.</div>}
+      <header className="topbar"><span className="brandmark">HLVT</span><button className="link-btn" onClick={signOut}>Sign out</button></header>
+      <main className="page">
+        <Routes>
+          <Route path="/" element={<Held />} />
+          <Route path="/wallet" element={<Wallet />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    </div>
+  );
 }
 
 function Shell() {
@@ -43,7 +62,7 @@ function Shell() {
     supabase.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null).or(`link.eq.${base},link.like.${base}?*`).then(() => {});
   }, [pathname]);
   useEffect(() => { const t = setInterval(refresh, 45000); return () => clearInterval(t); }, [refresh]);
-  const moreOn = ['/more', '/inventory', '/learn', '/wallet', '/onboarding', '/teams', '/approvals'].some((p) => pathname.startsWith(p));
+  const moreOn = ['/more', '/inventory', '/learn', '/wallet', '/dues', '/onboarding', '/teams', '/approvals'].some((p) => pathname.startsWith(p));
   const initials = (profile.full_name || profile.email || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   if (inThread) return <Thread />;
   return (
@@ -64,6 +83,7 @@ function Shell() {
           <Route path="/learn" element={<Learn />} />
           <Route path="/wallet" element={<Wallet />} />
           <Route path="/onboarding" element={<Onboarding />} />
+          {isAdmin && <Route path="/dues" element={<Dues />} />}
           {isAdmin && <Route path="/teams" element={<Teams />} />}
           {isAdmin && <Route path="/approvals" element={<Approvals />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
@@ -110,13 +130,5 @@ export default function App() {
   if (!session) return <AuthPage />;
   if (!profile) return <Loading />;
   if (profile.status === 'pending') return <Pending profile={profile} />;
-  if (profile.status === 'suspended')
-    return (
-      <div className="center"><div className="card narrow stack">
-        <h1>Account on hold</h1>
-        <p>Your access is paused. Please contact the HOD.</p>
-        <button className="btn ghost" onClick={signOut}>Sign out</button>
-      </div></div>
-    );
-  return <Shell />;
+  return profile.status === 'suspended' ? <HeldShell /> : <Shell />;
 }

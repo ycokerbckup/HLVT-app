@@ -393,3 +393,22 @@ input[type=file] { padding: 10px 12px; }
 .wd-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .msg.ok { color: var(--ok); }
 .item-main .row-actions { margin-top: 8px; }
+
+/* dues + dashboards */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat strong{font-size:1.15rem;overflow-wrap:anywhere}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px}
+.bar-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;min-width:0}
+.bar-stack{width:100%;display:flex;flex-direction:column;border-radius:6px;overflow:hidden;min-height:4px}
+.bar-stack i{display:block;min-height:0}
+.bar-paid{background:var(--ink)}
+.bar-owing{background:var(--err)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px;vertical-align:middle}
+.dot.paid{background:var(--ink);margin-left:0}.dot.owing{background:var(--err)}
+.todo{display:flex;flex-direction:column;gap:6px}
+.stat.warn strong{color:var(--err)}
+.meter{height:8px;border-radius:99px;background:var(--hover);overflow:hidden;display:flex}
+.meter i{display:block;height:100%}
+.meter .a{background:var(--ok)}.meter .b{background:var(--muted)}.meter .c{background:var(--err)}
+.todo .item{min-height:44px}
