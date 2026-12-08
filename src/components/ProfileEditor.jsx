@@ -4,7 +4,7 @@ import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import Avatar from './Avatar';
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 // Shrinks a photo to a 256px square JPEG in the browser so uploads stay tiny.
 function shrink(file) {

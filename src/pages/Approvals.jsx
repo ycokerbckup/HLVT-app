@@ -20,6 +20,7 @@ export default function Approvals() {
   const [msg, setMsg] = useState('');
   const [away, setAway] = useState({});
   const [una, setUna] = useState(null);
+  const [jd, setJd] = useState(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -48,6 +49,14 @@ export default function Approvals() {
     if (error) return setMsg(friendly(error));
     setUna(null); load();
   }
+  async function saveJoin(e) {
+    e.preventDefault();
+    setBusy(true); setMsg('');
+    const { error } = await supabase.rpc('admin_set_join_date', { p_profile: jd.id, p_date: jd.date });
+    setBusy(false);
+    if (error) return setMsg(friendly(error));
+    setJd(null); load();
+  }
   async function back(id) {
     const { error } = await supabase.rpc('end_unavailable', { p_profile: id });
     if (error) return setMsg(friendly(error));
@@ -65,7 +74,7 @@ export default function Approvals() {
           </button>
         ))}
       </div>
-      {msg && !una && <p className="msg" role="alert">{msg}</p>}
+      {msg && !una && !jd && <p className="msg" role="alert">{msg}</p>}
       {rows.length === 0 && <p className="empty">{tab === 'pending' ? 'Nobody is waiting for approval.' : 'No members yet.'}</p>}
       {rows.length > 0 && (
         <div className="group">
@@ -82,6 +91,7 @@ export default function Approvals() {
                 ) : <span className="hint">{ROLE_LABEL[r.role]}</span>}
                 {away[r.id] && <span className="badge soft">Unavailable{away[r.id].ends_on ? ` until ${new Date(away[r.id].ends_on + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}</span>}
               </span>
+              {r.status === 'active' && <button className="link-btn" onClick={() => { setMsg(''); setJd({ id: r.id, name: r.full_name, date: r.joined_at ? r.joined_at.slice(0, 10) : '' }); }}>Join date</button>}
               {r.status === 'active' && (away[r.id]
                 ? <button className="link-btn" onClick={() => back(r.id)}>Available again</button>
                 : <button className="link-btn" onClick={() => { setMsg(''); setUna({ id: r.id, name: r.full_name, from: todayIso(), to: '', note: '' }); }}>Unavailable</button>)}
@@ -99,6 +109,15 @@ export default function Approvals() {
           <button className="link-btn" disabled={!more} onClick={() => setPage(page + 1)}>Next</button>
         </div>
       )}
+      <Sheet open={!!jd} onClose={() => setJd(null)} title="Join date" footer={<button className="btn" form="jd-form" disabled={busy || !jd?.date}>{busy ? 'Saving...' : 'Save'}</button>}>
+        {jd && (
+          <form id="jd-form" className="stack" onSubmit={saveJoin}>
+            <p className="hint">{jd.name}'s dues and membership milestones count from this date.</p>
+            <label>Joined the department<input type="date" value={jd.date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setJd({ ...jd, date: e.target.value })} /></label>
+            {msg && <p className="msg" role="alert">{msg}</p>}
+          </form>
+        )}
+      </Sheet>
       <Sheet open={!!una} onClose={() => setUna(null)} title="Mark unavailable" footer={<button className="btn" form="una-form" disabled={busy}>{busy ? 'Saving...' : 'Save'}</button>}>
         {una && (
           <form id="una-form" className="stack" onSubmit={markAway}>

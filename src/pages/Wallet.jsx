@@ -6,7 +6,7 @@ import { friendly } from '../errors';
 import PageHead from '../components/PageHead';
 import Sheet from '../components/Sheet';
 import { Link } from 'react-router-dom';
-import { IconPlus, IconGear, IconRefresh } from '../components/icons';
+import { IconHeart, IconArrowUp, IconChart, IconPlus, IconGear, IconRefresh, IconWallet } from '../components/icons';
 
 const naira = (k) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', minimumFractionDigits: k % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(k / 100);
 const when = (iso) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
@@ -105,17 +105,25 @@ export default function Wallet() {
   return (
     <section className="stack-lg">
       <PageHead eyebrow="Department" title="Wallet" action={isHod && <button className="icon-btn" aria-label="Choose the treasurer" onClick={() => { setMsg(''); setSetup({ pick: '', people: null }); supabase.from('profiles').select('id,full_name').eq('status', 'active').neq('role', 'hod').order('full_name').then(({ data }) => setSetup({ pick: '', people: data || [] })); }}><IconGear /></button>} />
-      <div className="hero">
-        <p className="label">{held ? 'Your dues' : 'Department balance'}</p>
-        <h2 className="money">{held ? (dues ? naira(owingMonths.length * (dues.rate_kobo || 0)) : '...') : sum ? naira(sum.balance_kobo) : '...'}</h2>
-        {staff && sum?.committed_kobo > 0 && <p className="hint">{naira(sum.committed_kobo)} is reserved for withdrawals. {naira(available)} available.</p>}
-        <div className="btn-row">
-          {dues?.applies && <button className="btn sm hero-btn" onClick={() => { setMsg(''); setDue({ months: Math.max(1, Math.min(owingMonths.length || 1, maxMonths)) }); }}>{owingMonths.length ? `Pay dues · ${naira(owingMonths.length * dues.rate_kobo)}` : 'Pay dues ahead'}</button>}
-          {isAdmin && <Link className="btn sm hero-btn" to="/dues">Dues tracker</Link>}
-          {!held && <button className="btn sm hero-btn" onClick={() => { setMsg(''); setGive({ amount: '', purpose: 'equipment', note: '' }); }}>Give</button>}
+      <div className="wcard">
+        <div className="wcard-top">
+          <span className="wchip" aria-hidden="true"><i /><i /><i /><i /></span>
+          <svg className="wtap" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7a7 7 0 010 10M11 4.5a11 11 0 010 15M15 2a15 15 0 010 20" /></svg>
         </div>
-        {dues?.applies && <p className="hint">{owingMonths.length ? `You owe ${owingMonths.length} month${owingMonths.length > 1 ? 's' : ''} of dues.` : 'Your dues are up to date.'}</p>}
+        <p className="wlabel">{held ? 'Dues you owe' : 'Department balance'}</p>
+        <h2 className="wmoney">{held ? (dues ? naira(owingMonths.length * (dues.rate_kobo || 0)) : '...') : sum ? naira(sum.balance_kobo) : '...'}</h2>
+        <div className="wcard-foot">
+          <span>HLVT · Harvesters Lekki</span>
+          {staff && sum?.committed_kobo > 0 && <span>{naira(available)} available</span>}
+        </div>
       </div>
+      <div className="actions">
+        {dues?.applies && <button className="act" onClick={() => { setMsg(''); setDue({ months: Math.max(1, Math.min(owingMonths.length || 1, maxMonths)) }); }}><span><IconWallet /></span>Pay dues</button>}
+        {!held && <button className="act" onClick={() => { setMsg(''); setGive({ amount: '', purpose: 'equipment', note: '' }); }}><span><IconHeart /></span>Give</button>}
+        {isTreasurer && <button className="act" onClick={() => { setMsg(''); setReq({ amount: '', reason: '' }); }}><span><IconArrowUp /></span>Withdraw</button>}
+        {isAdmin && <Link className="act" to="/dues"><span><IconChart /></span>Dues</Link>}
+      </div>
+      {dues?.applies && <p className="hint center-text">{owingMonths.length ? `You owe ${owingMonths.length} month${owingMonths.length > 1 ? 's' : ''}, ${naira(owingMonths.length * dues.rate_kobo)}.` : 'Your dues are up to date.'}</p>}
       {banner && <p className="msg ok" role="status">{banner}</p>}
       {msg && !give && !due && !req && !decline && !setup && <p className="msg" role="alert">{msg}</p>}
       {tabs.length > 1 && (
@@ -137,7 +145,7 @@ export default function Wallet() {
               ))}
             </div>
           )}
-          {isTreasurer ? <p className="hint">You are the treasurer. Open Requests to request money from the wallet.</p> : treasurers.length > 0 && <p className="hint">Treasurer: {treasurers.map((t) => t.p?.full_name).filter(Boolean).join(', ')}</p>}
+          {isTreasurer ? <p className="hint">You are the treasurer. Use Withdraw on the card to request money.</p> : treasurers.length > 0 && <p className="hint">Treasurer: {treasurers.map((t) => t.p?.full_name).filter(Boolean).join(', ')}</p>}
         </div>
       )}
 
@@ -158,7 +166,6 @@ export default function Wallet() {
 
       {tab === 'wd' && (
         <div className="stack">
-          {isTreasurer && <button className="btn" onClick={() => { setMsg(''); setReq({ amount: '', reason: '' }); }}><IconPlus />Request a withdrawal</button>}
           {treasurers.length === 0 && <p className="hint">{isHod ? 'Choose a treasurer with the gear icon above to start requesting withdrawals.' : 'No treasurer has been chosen yet.'}</p>}
           {wds.length === 0 ? <p className="empty">No withdrawal requests yet.</p> : (
             <div className="group">
@@ -227,13 +234,14 @@ export default function Wallet() {
         )}
       </Sheet>
 
-      <Sheet open={!!req} onClose={() => setReq(null)} title="Request a withdrawal"
-        footer={<button className="btn" form="req-form" disabled={busy || !reqOk}>{busy ? 'Sending...' : 'Send to HOD'}</button>}>
+      <Sheet open={!!req} onClose={() => setReq(null)} title="Withdraw"
+        footer={<button className="btn" form="req-form" disabled={busy || !reqOk}>{busy ? 'Sending...' : 'Request withdrawal'}</button>}>
         {req && (
           <form id="req-form" className="stack" onSubmit={(e) => { e.preventDefault(); rpc('request_withdrawal', { p_amount_kobo: Math.round(Number(req.amount) * 100), p_reason: req.reason }, () => setReq(null)); }}>
             <p className="hint">Available to request: {naira(Math.max(available, 0))}</p>
             <label>Amount in naira<input inputMode="decimal" value={req.amount} onChange={(e) => setReq({ ...req, amount: e.target.value.replace(/[^\d.]/g, '').slice(0, 10) })} placeholder="50000" /></label>
-            <label>Reason<textarea rows={3} maxLength={300} value={req.reason} onChange={(e) => setReq({ ...req, reason: e.target.value })} placeholder="What the money is for" /></label>
+            <label>What is it for?<input maxLength={300} value={req.reason} onChange={(e) => setReq({ ...req, reason: e.target.value })} placeholder="Camera battery" /></label>
+            <p className="hint">The HOD approves it, then you withdraw the cash from the bank app and confirm here.</p>
             {msg && <p className="msg" role="alert">{msg}</p>}
           </form>
         )}

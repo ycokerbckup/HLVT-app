@@ -50,6 +50,7 @@ const MAP = [
   [/cover_own/i, 'You cannot cover your own slot.'],
   [/cover_already_on/i, 'You are already on this roster. Ask a lead to adjust it.'],
   [/cover_one_open_idx|cover_requests.*duplicate/i, 'You already asked for cover on this one.'],
+  [/join_date_invalid/i, 'Pick a join date that is not in the future.'],
   [/dm_not_allowed/i, 'You cannot message this person.'],
   [/birthday_incomplete/i, 'Pick both a month and a day.'],
   [/birthday_invalid/i, 'That day does not exist in that month.'],

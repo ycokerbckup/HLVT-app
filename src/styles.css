@@ -425,3 +425,46 @@ input[type=file] { padding: 10px 12px; }
 .who { display: flex; align-items: center; gap: 6px; }
 .mini { width: 20px; height: 20px; border-radius: 50%; overflow: hidden; display: inline-grid; place-items: center; background: var(--hover); font-size: .55rem; font-weight: 600; flex-shrink: 0; }
 .mini .confetti { font-size: 14px; }
+
+/* ---- calmer spacing ---- */
+.stack { gap: 16px; }
+.stack-lg { gap: 32px; }
+.page { padding-top: 20px; padding-left: 24px; padding-right: 24px; }
+.item.pad { padding-top: 16px; padding-bottom: 16px; }
+.section-title { margin-bottom: 2px; }
+.hint { line-height: 1.5; }
+.center-text { text-align: center; }
+.top-actions { display: flex; align-items: center; gap: 4px; }
+.bell { position: relative; }
+.bell .count { position: absolute; top: 4px; right: 3px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; font-size: .62rem; font-style: normal; line-height: 16px; text-align: center; color: var(--on-ink); background: var(--err); }
+
+/* ---- wallet card ---- */
+.wcard { position: relative; overflow: hidden; border-radius: 26px; padding: 22px 24px 20px; color: #fff; min-height: 196px; display: flex; flex-direction: column;
+  background: linear-gradient(135deg, #1b1b22 0%, #3a2c6e 38%, #6a3fb5 68%, #d1648a 100%); box-shadow: 0 18px 40px -16px rgba(80, 40, 140, .55); isolation: isolate; }
+.wcard::before { content: ''; position: absolute; width: 260px; height: 260px; right: -80px; top: -90px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.28), transparent 65%); z-index: -1; }
+.wcard::after { content: ''; position: absolute; width: 220px; height: 220px; left: -90px; bottom: -120px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.14), transparent 65%); z-index: -1; }
+.wcard-top { display: flex; align-items: center; justify-content: space-between; }
+.wchip { width: 44px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, #f4e3a6, #c9a24a); display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 2px; padding: 5px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+.wchip i { border: 1px solid rgba(90, 60, 0, .35); border-radius: 3px; }
+.wtap { width: 26px; height: 26px; fill: none; stroke: rgba(255,255,255,.8); stroke-width: 1.8; stroke-linecap: round; }
+.wlabel { margin: 22px 0 0; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; opacity: .72; }
+.wmoney { margin: 4px 0 0; font-family: var(--display); font-size: clamp(2rem, 10.5vw, 2.8rem); letter-spacing: -.02em; line-height: 1.1; font-weight: 600; }
+.wcard-foot { margin-top: auto; padding-top: 18px; display: flex; justify-content: space-between; gap: 10px; font-size: .78rem; letter-spacing: .04em; opacity: .82; }
+.actions { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; }
+.act { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 64px; min-height: 44px; background: none; border: 0; color: var(--ink); font: inherit; font-size: .8rem; font-weight: 500; text-decoration: none; cursor: pointer; }
+.act span { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: var(--shadow); }
+.act:active span { transform: scale(.94); }
+
+/* ---- tour ---- */
+.tour { position: fixed; inset: 0; z-index: 90; }
+.tour-ring { position: fixed; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55); pointer-events: none; transition: all .25s ease; }
+.tour-tip { position: fixed; width: 300px; max-width: calc(100vw - 24px); padding: 18px; border-radius: 18px; background: var(--glass-strong); color: var(--ink); border: 1px solid var(--glass-edge); box-shadow: 0 20px 50px -12px rgba(0,0,0,.5); display: flex; flex-direction: column; gap: 8px; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.tour-tip strong { font-family: var(--display); font-size: 1.15rem; }
+.tour-tip .between { margin-top: 6px; }
+.tour-arrow { position: absolute; width: 14px; height: 14px; background: var(--glass-strong); transform: rotate(45deg); border: 1px solid var(--glass-edge); }
+.tour-tip.below .tour-arrow { top: -8px; border-right: 0; border-bottom: 0; }
+.tour-tip.above .tour-arrow { bottom: -8px; border-left: 0; border-top: 0; }
+.tour-tip, .tour-arrow { background: var(--bg); }
+@media (prefers-color-scheme: dark) { .tour-tip, .tour-arrow { background: var(--bg); } }
+a.stat { text-decoration: none; color: inherit; }
+a.stat * { text-decoration: none; }

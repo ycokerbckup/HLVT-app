@@ -18,6 +18,9 @@ import Learn from './pages/Learn';
 import Wallet from './pages/Wallet';
 import Dues from './pages/Dues';
 import Held from './pages/Held';
+import NotificationBell from './components/NotificationBell';
+import Details from './pages/Details';
+import Tour from './components/Tour';
 import DmOpen from './pages/DmOpen';
 import ProfileEditor from './components/ProfileEditor';
 import { AvatarFace } from './components/Avatar';
@@ -73,7 +76,8 @@ function Shell() {
       {APP_ENV !== 'production' && <div className="envbar">Staging build. Test data only.</div>}
       <header className="topbar">
         <span className="brandmark">HLVT</span>
-        <button className="avatar" onClick={() => setAcct(true)} aria-label="Account"><AvatarFace id={profile.id} name={profile.full_name || profile.email} path={profile.avatar_path} /></button>
+        <span className="top-actions"><NotificationBell />
+        <button className="avatar" data-tour="avatar" onClick={() => setAcct(true)} aria-label="Account"><AvatarFace id={profile.id} name={profile.full_name || profile.email} path={profile.avatar_path} /></button></span>
       </header>
       <main className="page">
         <Routes>
@@ -93,12 +97,13 @@ function Shell() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      <Tour />
       <nav className="nav" aria-label="Main">
-        <NavLink to="/" end><IconHome /><span>Home</span></NavLink>
+        <NavLink to="/" end data-tour="nav-home"><IconHome /><span>Home</span></NavLink>
         <NavLink to="/news"><IconNews /><span>News</span></NavLink>
-        <NavLink to="/calendar"><IconCalendar /><span>Calendar</span></NavLink>
-        <NavLink to="/chat"><IconChat /><span>Chat</span>{unread > 0 && <i className="count">{unread > 9 ? '9+' : unread}</i>}</NavLink>
-        <NavLink to="/more" className={moreOn ? 'active' : ''}><IconMore /><span>More</span></NavLink>
+        <NavLink to="/calendar" data-tour="nav-calendar"><IconCalendar /><span>Calendar</span></NavLink>
+        <NavLink to="/chat" data-tour="nav-chat"><IconChat /><span>Chat</span>{unread > 0 && <i className="count">{unread > 9 ? '9+' : unread}</i>}</NavLink>
+        <NavLink to="/more" data-tour="nav-more" className={moreOn ? 'active' : ''}><IconMore /><span>More</span></NavLink>
       </nav>
       <Sheet open={acct} onClose={() => setAcct(false)} title="Account">
         <div className="stack">
@@ -135,5 +140,5 @@ export default function App() {
   if (!session) return <AuthPage />;
   if (!profile) return <Loading />;
   if (profile.status === 'pending') return <Pending profile={profile} />;
-  return <CelebrationProvider>{profile.status === 'suspended' ? <HeldShell /> : <Shell />}</CelebrationProvider>;
+  return <CelebrationProvider>{profile.status === 'suspended' ? <HeldShell /> : !profile.details_done_at ? <Details /> : <Shell />}</CelebrationProvider>;
 }
