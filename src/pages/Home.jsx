@@ -139,7 +139,7 @@ export default function Home() {
                   {n.link && <IconChevron />}
                 </>
               );
-              return n.link ? <Link className="item pad" to={n.link} key={n.id}>{inner}</Link> : <div className="item static pad" key={n.id}>{inner}</div>;
+              return n.link ? <Link className="item pad" to={n.link} key={n.id} onClick={() => { if (!n.read_at) supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', n.id).then(() => {}); }}>{inner}</Link> : <div className="item static pad" key={n.id}>{inner}</div>;
             })}
           </div>
         )}

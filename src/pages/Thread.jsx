@@ -36,8 +36,8 @@ export default function Thread() {
   const box = useRef(null);
 
   const markRead = useCallback(async () => {
-    await supabase.from('channel_reads').upsert({ channel_id: id, profile_id: profile.id, last_read_at: new Date().toISOString() }, { onConflict: 'channel_id,profile_id' });
-  }, [id, profile.id]);
+    await supabase.rpc('mark_channel_read', { p_channel: id });
+  }, [id]);
 
   useEffect(() => {
     let live = true;
@@ -129,7 +129,7 @@ export default function Thread() {
   return (
     <div className="thread">
       <header className="thread-head">
-        <button className="icon-btn" aria-label="Back to chat" onClick={() => nav('/chat')}><IconBack /></button>
+        <button className="icon-btn" aria-label="Back to chat" onClick={async () => { await markRead(); nav('/chat'); }}><IconBack /></button>
         <div className="grow">
           <h1>{channel ? `${channel.kind === 'custom' ? '' : '# '}${channel.name}` : ' '}</h1>
           <p className="hint">{channel?.kind === 'department' ? 'Everyone in the department' : channel?.kind === 'team' ? 'Team members and admins' : channel ? 'Invited members and admins' : ''}</p>

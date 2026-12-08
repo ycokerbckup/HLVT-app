@@ -34,7 +34,13 @@ function Shell() {
     const { data } = await supabase.rpc('chat_unread');
     setUnread((data || []).reduce((n, x) => n + Number(x.unread), 0));
   }, []);
-  useEffect(() => { refresh(); }, [refresh, pathname]);
+  useEffect(() => { refresh(); const t = setTimeout(refresh, 900); return () => clearTimeout(t); }, [refresh, pathname]);
+  // opening a page clears the notifications that point at it
+  useEffect(() => {
+    const base = pathname.replace(/\/$/, '') || '/';
+    if (base === '/') return;
+    supabase.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null).or(`link.eq.${base},link.like.${base}?*`).then(() => {});
+  }, [pathname]);
   useEffect(() => { const t = setInterval(refresh, 45000); return () => clearInterval(t); }, [refresh]);
   const moreOn = ['/more', '/inventory', '/learn', '/onboarding', '/teams', '/approvals'].some((p) => pathname.startsWith(p));
   const initials = (profile.full_name || profile.email || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();

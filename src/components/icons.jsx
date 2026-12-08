@@ -22,3 +22,8 @@ export const IconBack = () => <svg {...P}><path d="M15 5l-7 7 7 7" /></svg>;
 export const IconManage = () => <svg {...P}><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 10l2 2 3-4" /></svg>;
 export const IconGear2 = () => <svg {...P}><rect x="3" y="8" width="18" height="12" rx="2" /><path d="M8 8l1.5-3h5L16 8" /><circle cx="12" cy="14" r="3" /></svg>;
 export const IconMore = () => <svg {...P}><circle cx="5" cy="12" r="1.3" /><circle cx="12" cy="12" r="1.3" /><circle cx="19" cy="12" r="1.3" /></svg>;
+export const IconPlay = () => <svg {...P}><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>;
+export const IconFile = () => <svg {...P}><path d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM14 3v5h5M9 13h6M9 17h6" /></svg>;
+export const IconLink = () => <svg {...P}><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" /></svg>;
+export const IconNote = () => <svg {...P}><path d="M5 4h14v12l-4 4H5zM15 20v-4h4M8 9h8M8 13h5" /></svg>;
+export const IconRefresh = () => <svg {...P}><path d="M20 11a8 8 0 00-14.6-3M4 4v4h4M4 13a8 8 0 0014.6 3M20 20v-4h-4" /></svg>;
