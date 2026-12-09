@@ -6,9 +6,18 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "cap:sync": "vite build && cap sync",
+    "cap:android": "npm run cap:sync && cap open android",
+    "cap:ios": "npm run cap:sync && cap open ios"
   },
   "dependencies": {
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/keyboard": "^9.0.0",
+    "@capacitor/push-notifications": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
     "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",
@@ -17,6 +26,9 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/ios": "^9.1.1",
     "@vitejs/plugin-react": "^6.3.1",
     "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0"

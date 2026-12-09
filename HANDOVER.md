@@ -1,0 +1,68 @@
+# HLVT: mobile app handover
+
+Client: Harvesters Lekki Videography Team (Lota Okeke). Proposal HLVT-001. Product owner: Mr. Yemi.
+
+## 1. Approach
+The store apps are the existing React PWA wrapped with **Capacitor**. One codebase, one Supabase backend, one set of screens. Do not rewrite in React Native or Flutter unless the owner approves a change request.
+
+- `capacitor.config.json`: app id `org.harvesters.hlvt`, name `HLVT`, `webDir: dist`.
+- `src/native.js`: runs only inside the native shell (status bar, splash, Android back button, push registration helper). The web build never loads these plugins.
+- Scripts: `npm run cap:sync`, `npm run cap:android`, `npm run cap:ios`.
+- Platform folders are not committed yet. Create them once:
+  `npm ci && npx cap add android && npx cap add ios && npm run cap:sync`
+  iOS needs a Mac with Xcode and CocoaPods.
+
+## 2. Environment
+Copy `.env.example` to `.env.local`. Build variables:
+`VITE_APP_ENV` (`staging` or `production`), `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`.
+Only the publishable key ever goes in the app. Never ship the service-role key, `PAYSTACK_SECRET_KEY` or any push credential in the bundle.
+Staging project: `jqrmmrapkbkjuwtxvnyt`. No production project exists yet. Create `hlvt-prod`, apply migrations `0001` onward in order, and only with the owner's approval.
+
+## 3. Backend contract (do not change without the owner)
+- Auth: Supabase email + password. No deep links are needed for sign-in. If email confirmation is on, the confirmation link opens in a browser. Add a universal link / app link later if wanted.
+- All data access is guarded by Row Level Security. Writes go through `security definer` RPCs (`check_in`, `request_withdrawal`, `decide_withdrawal`, `create_ticket`, `set_dues`, `mark_attendance`, `react_message`, ...). Full list: `supabase/migrations/`.
+- Money is stored in kobo. The wallet ledger is append-only. Withdrawals need a second approver (maker-checker).
+- Storage buckets: `avatars` (public, 1 MB), `event-images` (public, 2 MB). The client resizes before upload.
+- Edge functions: `youtube-sync`, `wallet-pay`, `paystack-webhook`.
+- Scheduled jobs (pg_cron): weekly events, event reminders, dues reminders, celebrations, attendance reminders.
+
+## 4. Store requirements (checklist)
+**Both stores**
+- Privacy policy URL and support email. Not written yet.
+- Screenshots: phone sizes, plus tablet if the app is offered on tablets.
+- Test account for reviewers. Sign-up needs HOD approval, so supply a pre-approved account.
+
+**Apple**
+- In-app **account deletion** is mandatory for apps with account creation. Not built yet: needs a `delete_my_account` RPC (anonymise the profile, keep the wallet ledger) and a button in the Account sheet.
+- Payments: dues and giving are real-world payments to a church department, via Paystack. Confirm with Apple review which category applies (physical-goods/donation exemption) before submitting.
+- Permission strings in `Info.plist`: Location (`NSLocationWhenInUseUsageDescription`, used for venue check-in), Camera and Photo Library (profile and event pictures, gear tickets), Notifications.
+- Push: APNs key uploaded to Firebase or sent directly.
+
+**Google Play**
+- Data safety form (email, name, approximate and precise location, photos, financial info through Paystack).
+- Target the current required API level. Declare `ACCESS_FINE_LOCATION` and `POST_NOTIFICATIONS`.
+- Upload signing: use Play App Signing.
+
+## 5. Push notifications (not built)
+Today notifications live in the `notifications` table and show in the in-app bell. For real push:
+1. New table `device_tokens (profile_id, token, platform, updated_at)` with RLS: users may insert and update only their own rows.
+2. After sign-in call `registerPush(...)` from `src/native.js` and upsert the token.
+3. Edge function triggered by inserts into `notifications` that sends via FCM (Android) and APNs through FCM (iOS). Keep Firebase credentials as edge-function secrets.
+4. Remove tokens that FCM reports as invalid.
+
+## 6. Native checks before first release
+- Geolocation check-in: test in the shell. Browser geolocation works in Capacitor WebViews once the permission strings are set.
+- The CSV member export downloads a file in the browser. In the native shell it needs `@capacitor/filesystem` and `@capacitor/share`. Not done.
+- Keyboard: `Keyboard.resize = body`. Test the chat composer on small iPhones and Android with the gesture bar.
+- Safe areas: CSS uses `env(safe-area-inset-*)`. The `native` class on `<html>` is available for platform tweaks.
+- Service worker: not verified inside the native shell. Decide whether to disable it there so updates ship only through store releases, and test it.
+- Offline: the app shell caches, but data does not. Show a clear offline state before release.
+
+## 7. Release flow
+1. `npm run cap:sync`
+2. Android: open in Android Studio, build a signed AAB.
+3. iOS: open in Xcode, set the team and bundle id, archive, upload to TestFlight.
+4. Always point release builds at the **production** Supabase project, never staging.
+
+## 8. Known gaps owned by the owner
+Real onboarding guideline text, Friday/Saturday training events, push delivery, production project creation, making the GitHub repo private, confirming Paystack plan limits.

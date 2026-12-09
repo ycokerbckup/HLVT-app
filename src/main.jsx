@@ -7,8 +7,10 @@ import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import '@fontsource-variable/hanken-grotesk/wght.css';
 import './styles.css';
 import { applyTheme } from './theme';
+import { initNative } from './native';
 
 applyTheme();
+initNative();
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme());
 
 createRoot(document.getElementById('root')).render(

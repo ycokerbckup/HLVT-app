@@ -1,0 +1,13 @@
+{
+  "appId": "org.harvesters.hlvt",
+  "appName": "HLVT",
+  "webDir": "dist",
+  "backgroundColor": "#f6f5f2",
+  "ios": { "contentInset": "never", "scrollEnabled": false },
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#f6f5f2", "showSpinner": false },
+    "Keyboard": { "resize": "body", "resizeOnFullScreen": true },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}
