@@ -4,6 +4,7 @@ import { useAuth, ROLE_LABEL } from '../auth';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import PageHead from '../components/PageHead';
+import Sheet from '../components/Sheet';
 import { IconChevron, IconNews, IconCheck, IconWallet, IconGear2, IconTeams, IconManage, IconTicket, IconDownload } from '../components/icons';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -25,6 +26,9 @@ export default function More() {
   const { isAdmin } = useAuth();
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [del, setDel] = useState(false);
+  const [word, setWord] = useState('');
+  const [delMsg, setDelMsg] = useState('');
   const Row = ({ to, icon, title, hint }) => (
     <Link className="item pad" to={to}>
       <span className="initials" aria-hidden="true">{icon}</span>
@@ -48,6 +52,13 @@ export default function More() {
     const a = document.createElement('a');
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  async function deleteAccount() {
+    setBusy(true); setDelMsg('');
+    const { error } = await supabase.rpc('delete_my_account');
+    if (error) { setBusy(false); return setDelMsg(error.message?.startsWith('Hand over') || error.message?.startsWith('Cancel') || error.message?.startsWith('Return') ? error.message : friendly(error)); }
+    await supabase.auth.signOut();
   }
 
   return (
@@ -78,6 +89,22 @@ export default function More() {
           {msg && <p className="msg" role="alert">{msg}</p>}
         </div>
       )}
+      <div className="stack">
+        <div className="section-title"><p className="label">Account</p></div>
+        <div className="group">
+          <button className="item pad" onClick={() => { setWord(''); setDelMsg(''); setDel(true); }}>
+            <span className="item-main"><strong style={{ color: 'var(--err)' }}>Delete my account</strong><span className="hint">Erases your details and signs you out for good</span></span>
+          </button>
+        </div>
+      </div>
+      <Sheet open={del} onClose={() => setDel(false)} title="Delete your account?"
+        footer={<button className="btn danger block" disabled={busy || word.trim().toUpperCase() !== 'DELETE'} onClick={deleteAccount}>{busy ? 'Deleting...' : 'Delete my account'}</button>}>
+        <div className="stack">
+          <p>Your name, contact details, picture and team memberships are erased and you cannot sign in again. Payments you made stay in the department's records without your name. This cannot be undone.</p>
+          <label>Type DELETE to confirm<input value={word} onChange={(e) => setWord(e.target.value)} autoCapitalize="characters" autoComplete="off" /></label>
+          {delMsg && <p className="msg" role="alert">{delMsg}</p>}
+        </div>
+      </Sheet>
     </section>
   );
 }

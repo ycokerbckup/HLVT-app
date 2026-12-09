@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { supabase } from './supabase';
+import { registerPush } from './native';
 
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
@@ -24,6 +25,11 @@ export function AuthProvider({ children }) {
     const { data } = await supabase.from('profiles').select('*').eq('id', uid).maybeSingle();
     setProfile(data || null);
   }, []);
+
+  // Store apps only: send this phone's push token to the server once someone is signed in and approved.
+  useEffect(() => {
+    if (profile?.status === 'active') registerPush((token, platform) => supabase.rpc('register_device', { p_token: token, p_platform: platform })).catch(() => {});
+  }, [profile?.status]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {

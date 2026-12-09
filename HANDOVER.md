@@ -33,7 +33,7 @@ Staging project: `jqrmmrapkbkjuwtxvnyt`. No production project exists yet. Creat
 - Test account for reviewers. Sign-up needs HOD approval, so supply a pre-approved account.
 
 **Apple**
-- In-app **account deletion** is mandatory for apps with account creation. Not built yet: needs a `delete_my_account` RPC (anonymise the profile, keep the wallet ledger) and a button in the Account sheet.
+- In-app **account deletion** is built: More > Delete my account calls `delete_my_account()` (migration 0028). It erases personal details, disables sign-in and keeps wallet records.
 - Payments: dues and giving are real-world payments to a church department, via Paystack. Confirm with Apple review which category applies (physical-goods/donation exemption) before submitting.
 - Permission strings in `Info.plist`: Location (`NSLocationWhenInUseUsageDescription`, used for venue check-in), Camera and Photo Library (profile and event pictures, gear tickets), Notifications.
 - Push: APNs key uploaded to Firebase or sent directly.
@@ -43,10 +43,10 @@ Staging project: `jqrmmrapkbkjuwtxvnyt`. No production project exists yet. Creat
 - Target the current required API level. Declare `ACCESS_FINE_LOCATION` and `POST_NOTIFICATIONS`.
 - Upload signing: use Play App Signing.
 
-## 5. Push notifications (not built)
+## 5. Push notifications (device registration built, sender not built)
 Today notifications live in the `notifications` table and show in the in-app bell. For real push:
-1. New table `device_tokens (profile_id, token, platform, updated_at)` with RLS: users may insert and update only their own rows.
-2. After sign-in call `registerPush(...)` from `src/native.js` and upsert the token.
+1. Done: table `device_tokens` and RPC `register_device` (migration 0028). The app registers the token after sign-in in the store apps.
+2. Still to do: nothing on the client except testing on a real device.
 3. Edge function triggered by inserts into `notifications` that sends via FCM (Android) and APNs through FCM (iOS). Keep Firebase credentials as edge-function secrets.
 4. Remove tokens that FCM reports as invalid.
 
