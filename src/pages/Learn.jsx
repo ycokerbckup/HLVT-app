@@ -77,7 +77,7 @@ function Carousel({ slides, onOpen }) {
 }
 
 export default function Learn() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, isHod, profile } = useAuth();
   const [posts, setPosts] = useState(null);
   const [channels, setChannels] = useState([]);
   const [videos, setVideos] = useState([]);
@@ -95,7 +95,7 @@ export default function Learn() {
   const load = useCallback(async () => {
     const [p, c, v] = await Promise.all([
       supabase.from('learning_posts').select('*').order('pinned', { ascending: false }).order('created_at', { ascending: false }),
-      supabase.from('learning_channels').select('id,name,youtube_id,last_synced_at').order('name'),
+      supabase.from('learning_channels').select('id,name,youtube_id,last_synced_at,created_by').order('name'),
       supabase.from('learning_videos').select('video_id,channel_id,title,description,published_at').order('published_at', { ascending: false }).limit(200),
     ]);
     if (p.error || c.error || v.error) return setMsg(friendly(p.error || c.error || v.error));
@@ -266,7 +266,7 @@ export default function Learn() {
       <Sheet open={!!sel} onClose={() => setSel(null)} title={vid ? 'Video' : post?.title || ''}
         actions={isAdmin && post && (<>
           <button className="icon-btn" aria-label="Edit" onClick={() => { setMsg(''); setForm({ ...blank, ...post, url: post.url || '', body: post.body || '', category: post.category || '', mode: post.file_path || !post.url ? 'upload' : 'link', file: null }); setSel(null); }}><IconEdit /></button>
-          <button className="icon-btn" aria-label="Delete" onClick={() => remove(post)}><IconTrash /></button>
+          {(isHod || post.created_by === profile.id) && <button className="icon-btn" aria-label="Delete" onClick={() => remove(post)}><IconTrash /></button>}
         </>)}
         footer={(() => {
           if (vid) return <a className="btn" href={`https://www.youtube.com/watch?v=${vid.video_id}`} target="_blank" rel="noopener noreferrer">Open on YouTube</a>;
@@ -298,7 +298,7 @@ export default function Learn() {
               {channels.map((c) => (
                 <div className="item" key={c.id}>
                   <span className="item-main"><strong>{c.name}</strong><span className="hint">{c.last_synced_at ? `Updated ${ago(c.last_synced_at)}` : 'Not updated yet'}</span></span>
-                  <button className="icon-btn" aria-label={`Remove ${c.name}`} onClick={() => dropChannel(c)}><IconTrash /></button>
+                  {(isHod || c.created_by === profile.id) && <button className="icon-btn" aria-label={`Remove ${c.name}`} onClick={() => dropChannel(c)}><IconTrash /></button>}
                 </div>
               ))}
             </div>

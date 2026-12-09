@@ -10,7 +10,7 @@ import { fmtStamp } from '../calendar/lib';
 const PAGE = 15;
 
 export default function News() {
-  const { profile, isAdmin } = useAuth();
+  const { profile, isAdmin, isHod } = useAuth();
   const [rows, setRows] = useState([]);
   const [fresh, setFresh] = useState(new Set());
   const [page, setPage] = useState(0);
@@ -36,7 +36,7 @@ export default function News() {
 
   const load = useCallback(async () => {
     let q = supabase.from('announcements')
-      .select('id,title,body,pinned,created_at,author_id,team_id,author:author_id(full_name),team:team_id(name)')
+      .select('id,title,body,pinned,kind,expires_at,created_at,author_id,team_id,author:author_id(full_name),team:team_id(name)')
       .order('pinned', { ascending: false }).order('created_at', { ascending: false })
       .range(page * PAGE, page * PAGE + PAGE);
     if (from) q = q.gte('created_at', new Date(`${from}T00:00:00`).toISOString());
@@ -80,6 +80,8 @@ export default function News() {
     if (error) return setMsg(friendly(error));
     setSeen({ ...seen, [id]: data });
   }
+  const canDelete = (r) => isHod || r.author_id === profile.id;
+  const left = (iso) => { const h = Math.ceil((new Date(iso) - Date.now()) / 36e5); return h < 1 ? 'Clears soon' : h < 48 ? `Clears in ${h}h` : `Clears in ${Math.ceil(h / 24)} days`; };
   const mayManage = (r) => isAdmin || (r.author_id === profile.id && r.team_id);
 
   return (
@@ -99,14 +101,14 @@ export default function News() {
               <div className="meta">
                 {r.pinned && <span className="badge">Pinned</span>}
                 {fresh.has(r.id) && <span className="badge">New</span>}
-                <span className="chip">{r.team ? r.team.name : 'Everyone'}</span>
+                <span className="chip">{r.kind === 'festive' ? 'Greeting' : r.team ? r.team.name : 'Everyone'}</span>
               </div>
-              {mayManage(r) && <button className="icon-btn danger" aria-label="Delete announcement" onClick={() => remove(r.id)}><IconTrash /></button>}
+              {canDelete(r) && <button className="icon-btn danger" aria-label="Delete announcement" onClick={() => remove(r.id)}><IconTrash /></button>}
             </div>
             <h2>{r.title}</h2>
             <p className="body">{r.body}</p>
             <div className="between">
-              <p className="hint">{r.author?.full_name || 'Admin'} · {fmtStamp(r.created_at)}</p>
+              <p className="hint">{r.kind === 'festive' ? 'HLVT greeting' : r.author?.full_name || 'Admin'} · {fmtStamp(r.created_at)}{r.expires_at ? ` · ${left(r.expires_at)}` : ''}</p>
               {mayManage(r) && <button className="link-btn" onClick={() => toggleSeen(r.id)}>{seen[r.id] ? 'Hide readers' : 'Seen by'}</button>}
             </div>
             {seen[r.id] && (

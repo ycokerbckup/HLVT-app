@@ -42,6 +42,7 @@ export function AuthProvider({ children }) {
     profile,
     loading,
     isAdmin: !!profile && profile.status === 'active' && ADMIN_ROLES.includes(profile.role),
+    isHod: !!profile && profile.status === 'active' && profile.role === 'hod',
     refresh: () => loadProfile(session?.user.id),
     signOut: () => supabase.auth.signOut(),
   };
