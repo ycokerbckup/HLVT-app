@@ -35,7 +35,7 @@ export default function AuthPage() {
   return (
     <div className="auth">
       <div className="auth-brand">
-        <div className="brand">HLVT</div>
+        <div className="brand"><span className="brandmark" role="img" aria-label="HLVT" style={{ width: 72, height: 72, margin: '0 auto' }} /></div>
         <p className="tag">Harvesters Lekki Videography Team</p>
       </div>
       <form className="card stack" onSubmit={submit}>

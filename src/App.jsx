@@ -39,7 +39,7 @@ function HeldShell() {
   return (
     <div className="shell">
       {APP_ENV !== 'production' && <div className="envbar">Staging build. Test data only.</div>}
-      <header className="topbar"><span className="brandmark">HLVT</span><button className="link-btn" onClick={signOut}>Sign out</button></header>
+      <header className="topbar"><span className="brandmark" role="img" aria-label="HLVT" /><button className="link-btn" onClick={signOut}>Sign out</button></header>
       <main className="page">
         <Routes>
           <Route path="/" element={<Held />} />
@@ -76,7 +76,7 @@ function Shell() {
     <div className="shell">
       {APP_ENV !== 'production' && <div className="envbar">Staging build. Test data only.</div>}
       <header className="topbar">
-        <span className="brandmark">HLVT</span>
+        <span className="brandmark" role="img" aria-label="HLVT" />
         <span className="top-actions"><NotificationBell />
         <button className="avatar" data-tour="avatar" onClick={() => setAcct(true)} aria-label="Account"><AvatarFace id={profile.id} name={profile.full_name || profile.email} path={profile.avatar_path} /></button></span>
       </header>

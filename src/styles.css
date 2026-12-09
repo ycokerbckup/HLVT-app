@@ -567,3 +567,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 @media (max-width: 360px) { .page { padding-left: 16px; padding-right: 16px; } .topbar { padding-left: 16px; padding-right: 16px; } }
 @media (max-width: 360px) { .cal { padding-left: 0; padding-right: 0; margin: 0 -9px; } }
 .sheet-foot .row-actions .btn { flex: 1 1 0; white-space: nowrap; }
+
+/* ---- brand logo (themeable mask) and bigger greeting ---- */
+.brandmark { display: block; width: 46px; height: 46px; font-size: 0; background: currentColor; -webkit-mask: url(/logo-mark.png) center / contain no-repeat; mask: url(/logo-mark.png) center / contain no-repeat; }
+.greet { padding: 6px 0 2px; }
+.greet h1 { font-size: clamp(2.3rem, 11vw, 3.3rem); line-height: 1.02; letter-spacing: -.04em; }
+.greet p { font-size: clamp(1.15rem, 5.2vw, 1.5rem); font-weight: 600; color: var(--muted); margin-top: 6px; letter-spacing: -.02em; }

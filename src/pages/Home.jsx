@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { useAuth, ROLE_LABEL } from '../auth';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
-import PageHead from '../components/PageHead';
 import { IconChevron } from '../components/icons';
 import { fmtStamp, fmtDay, duty } from '../calendar/lib';
 import CheckIn from '../calendar/CheckIn';
@@ -55,7 +54,7 @@ export default function Home() {
 
   return (
     <section className="stack-lg">
-      <PageHead eyebrow={hour()} title={profile.full_name.split(' ')[0] || 'Welcome'} />
+      <header className="greet"><h1>{hour()}</h1><p>{profile.full_name.split(' ')[0] || 'Welcome'}</p></header>
       {msg && <p className="msg" role="alert">{msg}</p>}
       {isAdmin ? <AdminDashboard /> : <LeadDashboard />}
 
