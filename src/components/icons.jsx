@@ -37,3 +37,5 @@ export const IconEye = () => <svg {...P}><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5
 export const IconEyeOff = () => <svg {...P}><path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-3.2 4.1M6.3 6.4C3.7 8.1 2 12 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 004.2 4.2" /></svg>;
 export const IconTicket = () => <svg {...P}><path d="M4 8a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2a2 2 0 000-4z" /><path d="M14 6v12" strokeDasharray="2 2.5" /></svg>;
 export const IconDownload = () => <svg {...P}><path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 20h14" /></svg>;
+export const IconReply = () => <svg {...P}><path d="M9 7L4 12l5 5" /><path d="M4 12h9a7 7 0 017 7" /></svg>;
+export const IconStar = () => <svg {...P}><path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7z" /></svg>;
