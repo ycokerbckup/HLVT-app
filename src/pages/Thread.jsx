@@ -200,7 +200,7 @@ export default function Thread() {
               <div className={`msg-row ${mine ? 'mine' : ''} ${joined ? 'joined' : ''}`}>
                 {!mine && !joined && <p className="who"><span className="mini"><AvatarFace id={m.sender_id} name={names[m.sender_id]} path={pics[m.sender_id]} /></span>{names[m.sender_id] || 'Member'}</p>}
                 <div className="swipe" onTouchStart={startSwipe} onTouchMove={moveSwipe} onTouchEnd={(e) => endSwipe(e, m)} onTouchCancel={(e) => endSwipe(e, m)}>
-                  <button className={`bubble ${m.deleted_at ? 'gone' : ''}`} disabled={!!m.deleted_at} onClick={() => setPick(m)} aria-label={m.deleted_at ? undefined : 'Message options'}>
+                  <div className={`bubble ${m.deleted_at ? 'gone' : 'tappable'}`} role={m.deleted_at ? undefined : 'button'} tabIndex={m.deleted_at ? undefined : 0} onClick={m.deleted_at ? undefined : () => setPick(m)} onKeyDown={m.deleted_at ? undefined : (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPick(m); } }} aria-label={m.deleted_at ? undefined : 'Message options'}>
                     {m.reply_to && !m.deleted_at && (
                       <span className="quote" onClick={(e) => { e.stopPropagation(); jump(m.reply_to); }}>
                         <strong>{orig ? (orig.sender_id === profile.id ? 'You' : names[orig.sender_id] || 'Member') : 'Earlier message'}</strong>
@@ -210,9 +210,9 @@ export default function Thread() {
                     <span className="text">{m.deleted_at ? 'Message removed' : m.body}</span>
                     <span className="when">
                       {m.pinned_at && !m.deleted_at ? '📌 ' : ''}{saved.has(m.id) ? '★ ' : ''}{clock(m.created_at)}{m.edited_at && !m.deleted_at ? ' · edited' : ''}
-                      {mine && !m.deleted_at && <span className={read ? 'tick read' : 'tick'} aria-label={read ? (channel?.kind === 'dm' || m.read_count < 2 ? 'Read' : `Read by ${m.read_count}`) : 'Sent'}>{read ? '✓✓' : '✓'}{read && channel?.kind !== 'dm' && m.read_count > 1 ? ` ${m.read_count}` : ''}</span>}
+                      {mine && !m.deleted_at && <span className={read ? 'rtick read' : 'rtick'} aria-label={read ? (channel?.kind === 'dm' || m.read_count < 2 ? 'Read' : `Read by ${m.read_count}`) : 'Sent'}>{read ? '✓✓' : '✓'}{read && channel?.kind !== 'dm' && m.read_count > 1 ? ` ${m.read_count}` : ''}</span>}
                     </span>
-                  </button>
+                  </div>
                 </div>
                 {rs.length > 0 && !m.deleted_at && <span className="reacts">{Object.entries(rs.reduce((o, x) => ({ ...o, [x.emoji]: (o[x.emoji] || 0) + 1 }), {})).map(([e, n]) => <span key={e} className={rs.some((x) => x.emoji === e && x.profile_id === profile.id) ? 'rchip mine' : 'rchip'}>{e}{n > 1 ? ` ${n}` : ''}</span>)}</span>}
               </div>

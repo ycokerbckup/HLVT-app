@@ -78,6 +78,7 @@ export default function Home() {
         </div>
       )}
 
+      {(covers.length > 0 || upcoming.length > 0) && <div className="cols">
       {covers.length > 0 && (
         <div className="stack">
           <div className="section-title"><h2>Cover needed</h2><span className="hint">{covers.length} open</span></div>
@@ -112,6 +113,7 @@ export default function Home() {
           </div>
         </div>
       )}
+      </div>}
     </section>
   );
 }

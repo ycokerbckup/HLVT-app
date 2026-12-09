@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './auth';
 import App from './App';
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource-variable/hanken-grotesk/wght.css';
 import './styles.css';
 import { applyTheme } from './theme';
 

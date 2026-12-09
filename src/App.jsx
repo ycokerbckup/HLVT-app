@@ -1,37 +1,41 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, NavLink, useLocation, useMatch } from 'react-router-dom';
 import { useAuth, ROLE_LABEL } from './auth';
 import { APP_ENV, configured, supabase } from './supabase';
 import { getTheme, setTheme } from './theme';
 import AuthPage from './pages/Auth';
-import Pending from './pages/Pending';
-import Home from './pages/Home';
-import Approvals from './pages/Approvals';
-import News from './pages/News';
-import Teams from './pages/Teams';
-import Calendar from './pages/Calendar';
-import Chat from './pages/Chat';
-import Thread from './pages/Thread';
-import More from './pages/More';
-import Tickets from './pages/Tickets';
-import Inventory from './pages/Inventory';
-import Learn from './pages/Learn';
-import Wallet from './pages/Wallet';
-import Dues from './pages/Dues';
-import Held from './pages/Held';
+const Pending = lazy(() => import('./pages/Pending'));
+const Home = lazy(() => import('./pages/Home'));
+const Approvals = lazy(() => import('./pages/Approvals'));
+const News = lazy(() => import('./pages/News'));
+const Teams = lazy(() => import('./pages/Teams'));
+const Calendar = lazy(() => import('./pages/Calendar'));
+const Chat = lazy(() => import('./pages/Chat'));
+const Thread = lazy(() => import('./pages/Thread'));
+const More = lazy(() => import('./pages/More'));
+const Tickets = lazy(() => import('./pages/Tickets'));
+const Inventory = lazy(() => import('./pages/Inventory'));
+const Learn = lazy(() => import('./pages/Learn'));
+const Wallet = lazy(() => import('./pages/Wallet'));
+const Dues = lazy(() => import('./pages/Dues'));
+const Held = lazy(() => import('./pages/Held'));
 import NotificationBell from './components/NotificationBell';
-import Details from './pages/Details';
-import Tour from './components/Tour';
-import DmOpen from './pages/DmOpen';
+const Details = lazy(() => import('./pages/Details'));
+const Tour = lazy(() => import('./components/Tour'));
+const DmOpen = lazy(() => import('./pages/DmOpen'));
 import ProfileEditor from './components/ProfileEditor';
 import { AvatarFace } from './components/Avatar';
 import { CelebrationProvider } from './celebrate';
-import Onboarding from './pages/Onboarding';
+const Onboarding = lazy(() => import('./pages/Onboarding'));
 import Sheet from './components/Sheet';
 import { IconHome, IconNews, IconCalendar, IconChat, IconMore, IconMonitor, IconSun, IconMoon } from './components/icons';
 
 function Loading() {
   return <div className="center"><div className="spinner" role="status" aria-label="Loading" /></div>;
+}
+
+function PageSkeleton() {
+  return <div className="stack" aria-busy="true"><div className="skeleton" style={{ height: 120 }} /><div className="skeleton" style={{ height: 80 }} /><div className="skeleton" style={{ height: 80 }} /></div>;
 }
 
 function HeldShell() {
@@ -41,11 +45,13 @@ function HeldShell() {
       {APP_ENV !== 'production' && <div className="envbar">Staging build. Test data only.</div>}
       <header className="topbar"><span className="brandmark" role="img" aria-label="HLVT" /><button className="link-btn" onClick={signOut}>Sign out</button></header>
       <main className="page">
+        <Suspense fallback={<PageSkeleton />}>
         <Routes>
           <Route path="/" element={<Held />} />
           <Route path="/wallet" element={<Wallet />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </main>
     </div>
   );
@@ -71,7 +77,7 @@ function Shell() {
   }, [pathname]);
   useEffect(() => { const t = setInterval(refresh, 45000); return () => clearInterval(t); }, [refresh]);
   const moreOn = ['/more', '/inventory', '/tickets', '/learn', '/wallet', '/dues', '/onboarding', '/teams', '/approvals'].some((p) => pathname.startsWith(p));
-  if (inThread) return <Thread />;
+  if (inThread) return <Suspense fallback={<Loading />}><Thread /></Suspense>;
   return (
     <div className="shell">
       {APP_ENV !== 'production' && <div className="envbar">Staging build. Test data only.</div>}
@@ -81,6 +87,7 @@ function Shell() {
         <button className="avatar" data-tour="avatar" onClick={() => setAcct(true)} aria-label="Account"><AvatarFace id={profile.id} name={profile.full_name || profile.email} path={profile.avatar_path} /></button></span>
       </header>
       <main className="page">
+        <Suspense fallback={<PageSkeleton />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/news" element={<News />} />
@@ -98,8 +105,9 @@ function Shell() {
           {isAdmin && <Route path="/approvals" element={<Approvals />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </main>
-      <Tour />
+      <Suspense fallback={null}><Tour /></Suspense>
       <nav className="nav" aria-label="Main">
         <NavLink to="/" end data-tour="nav-home"><IconHome /><span>Home</span></NavLink>
         <NavLink to="/news"><IconNews /><span>News</span></NavLink>
@@ -141,6 +149,6 @@ export default function App() {
   if (loading) return <Loading />;
   if (!session) return <AuthPage />;
   if (!profile) return <Loading />;
-  if (profile.status === 'pending') return <Pending profile={profile} />;
-  return <CelebrationProvider>{profile.status === 'suspended' ? <HeldShell /> : !profile.details_done_at ? <Details /> : <Shell />}</CelebrationProvider>;
+  if (profile.status === 'pending') return <Suspense fallback={<Loading />}><Pending profile={profile} /></Suspense>;
+  return <CelebrationProvider><Suspense fallback={<Loading />}>{profile.status === 'suspended' ? <HeldShell /> : !profile.details_done_at ? <Details /> : <Shell />}</Suspense></CelebrationProvider>;
 }

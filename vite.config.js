@@ -3,10 +3,14 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  build: {
+    rollupOptions: { output: { manualChunks(id) { if (!id.includes('node_modules')) return; if (id.includes('@supabase')) return 'supabase'; if (/react-dom|react-router|[\\/]react[\\/]|scheduler/.test(id)) return 'react'; } } },
+  },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: { globIgnores: ['**/*-@(cyrillic|cyrillic-ext|vietnamese|latin-ext|greek)*.woff2'] },
       includeAssets: ['favicon.ico', 'favicon.png', 'apple-touch-icon.png', 'logo-mark.png'],
       manifest: {
         name: 'HLVT',

@@ -25,8 +25,8 @@
   --amb-2: rgba(196, 190, 176, .55);
   --amb-3: rgba(150, 156, 160, .30);
   --arrow-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230c0c0b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
-  --display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-  --body: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+  --display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --body: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --r: 18px;
@@ -309,13 +309,13 @@ input[type='time']::-webkit-calendar-picker-indicator { display: none; }
 .msg-row.joined { margin-top: 3px; }
 .msg-row.mine { align-items: flex-end; }
 .who { font-size: .72rem; font-weight: 600; color: var(--muted); margin: 0 12px 3px; }
-.bubble { display: flex; flex-direction: column; gap: 2px; max-width: min(82%, 520px); padding: 9px 14px 7px; font: inherit; text-align: left; color: var(--ink); background: var(--glass-strong); border: 1px solid var(--glass-edge); border-radius: 18px 18px 18px 6px; cursor: pointer; box-shadow: var(--shadow); }
-.bubble:disabled { cursor: default; }
+.bubble { display: flex; flex-direction: column; gap: 2px; min-width: 64px; -webkit-appearance: none; appearance: none; max-width: min(82%, 520px); padding: 9px 14px 7px; font: inherit; text-align: left; color: var(--ink); background: var(--glass-strong); border: 1px solid var(--glass-edge); border-radius: 18px 18px 18px 6px; cursor: pointer; box-shadow: var(--shadow); }
+.bubble { cursor: default; } .bubble.tappable { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .msg-row.mine .bubble { color: var(--on-ink); background: var(--ink); border-color: var(--ink); border-radius: 18px 18px 6px 18px; }
 .msg-row.joined .bubble { border-top-left-radius: 6px; }
 .msg-row.mine.joined .bubble { border-top-left-radius: 18px; border-top-right-radius: 6px; }
 .bubble .text { white-space: pre-wrap; overflow-wrap: anywhere; }
-.bubble .when { align-self: flex-end; font-size: .66rem; opacity: .6; }
+.bubble .when { align-self: flex-end; font-size: .66rem; line-height: 1.2; opacity: .6; }
 .bubble.gone .text { font-style: italic; opacity: .6; }
 .thread-msg { padding: 4px 16px; }
 .editing { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: .8rem; font-weight: 600; color: var(--muted); }
@@ -577,8 +577,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 /* ---- chat: receipts, replies, reactions, pins ---- */
 .swipe { touch-action: pan-y; transition: transform .15s ease; max-width: 100%; display: flex; }
 .msg-row.mine .swipe { justify-content: flex-end; }
-.tick { margin-left: 6px; letter-spacing: -.12em; opacity: .7; }
-.tick.read { color: var(--accent); opacity: 1; font-weight: 700; letter-spacing: 0; }
+.rtick { margin-left: 6px; letter-spacing: -.12em; opacity: .7; }
+.rtick.read { color: var(--accent); opacity: 1; font-weight: 700; letter-spacing: 0; }
 .quote { display: block; border-radius: 10px; padding: 6px 9px; margin-bottom: 6px; background: var(--accent-soft); text-align: left; font-size: .82rem; cursor: pointer; }
 .quote strong { display: block; font-size: .78rem; color: var(--accent); }
 .quote span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); }
@@ -599,6 +599,32 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 :root { --accent-on-ink: #ff9a5c; }
 :root[data-theme='dark'] { --accent-on-ink: #c2410c; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --accent-on-ink: #c2410c; } }
-.msg-row.mine .tick.read, .msg-row.mine .quote strong { color: var(--accent-on-ink); }
+.msg-row.mine .rtick.read, .msg-row.mine .quote strong { color: var(--accent-on-ink); }
 .msg-row.mine .quote { background: rgba(255, 154, 92, .14); }
 :root[data-theme='dark'] .msg-row.mine .quote { background: rgba(194, 65, 12, .12); }
+
+/* ---- desktop / web layout ---- */
+@media (min-width: 1024px) {
+  :root { --side-w: 248px; }
+  .nav { left: 0; right: auto; top: 0; bottom: 0; width: var(--side-w); max-width: none; margin: 0; flex-direction: column; justify-content: flex-start; gap: 4px; padding: 84px 14px 20px; border-radius: 0; border-width: 0 1px 0 0; box-shadow: none; background: var(--glass-strong); }
+  .nav::before { content: ''; position: absolute; top: 18px; left: 26px; width: 48px; height: 48px; background: currentColor; -webkit-mask: url(/logo-mark.png) center / contain no-repeat; mask: url(/logo-mark.png) center / contain no-repeat; }
+  .nav a { flex: 0 0 auto; flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 48px; padding: 0 16px; border-radius: 14px; font-size: .95rem; letter-spacing: 0; }
+  .nav a svg { width: 22px; height: 22px; flex: none; }
+  .nav a:not(.active):hover { background: var(--hover); color: var(--ink); }
+  .nav .count { position: static; margin-left: auto; }
+  .shell > .envbar, .shell > .topbar, .shell > .page { margin-left: var(--side-w); }
+  .envbar { margin-left: var(--side-w); }
+  .topbar { padding: 14px 40px; }
+  .topbar .brandmark { visibility: hidden; }
+  .page { max-width: 1080px; padding: 12px 40px 64px; }
+  .page .group, .page .card { max-width: none; }
+  .fab { right: 40px; bottom: 32px; }
+  .stack-lg > .cols, .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .cols > * { min-width: 0; }
+  .page { margin-right: auto; margin-left: calc(var(--side-w) + max(0px, (100vw - var(--side-w) - 1080px) / 2)); }
+  .shell > .page { margin-left: calc(var(--side-w) + max(0px, (100vw - var(--side-w) - 1080px) / 2)); }
+  .shell > .page, .shell > .topbar, .shell > .envbar { width: auto; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .page { max-width: 760px; }
+}
