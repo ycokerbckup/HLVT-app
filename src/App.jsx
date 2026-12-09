@@ -13,6 +13,7 @@ import Calendar from './pages/Calendar';
 import Chat from './pages/Chat';
 import Thread from './pages/Thread';
 import More from './pages/More';
+import Tickets from './pages/Tickets';
 import Inventory from './pages/Inventory';
 import Learn from './pages/Learn';
 import Wallet from './pages/Wallet';
@@ -69,7 +70,7 @@ function Shell() {
     supabase.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null).or(`link.eq.${base},link.like.${base}?*`).then(() => {});
   }, [pathname]);
   useEffect(() => { const t = setInterval(refresh, 45000); return () => clearInterval(t); }, [refresh]);
-  const moreOn = ['/more', '/inventory', '/learn', '/wallet', '/dues', '/onboarding', '/teams', '/approvals'].some((p) => pathname.startsWith(p));
+  const moreOn = ['/more', '/inventory', '/tickets', '/learn', '/wallet', '/dues', '/onboarding', '/teams', '/approvals'].some((p) => pathname.startsWith(p));
   if (inThread) return <Thread />;
   return (
     <div className="shell">
@@ -88,6 +89,7 @@ function Shell() {
           <Route path="/chat/dm/:pid" element={<DmOpen />} />
           <Route path="/more" element={<More />} />
           <Route path="/inventory" element={<Inventory />} />
+          <Route path="/tickets" element={<Tickets />} />
           <Route path="/learn" element={<Learn />} />
           <Route path="/wallet" element={<Wallet />} />
           <Route path="/onboarding" element={<Onboarding />} />

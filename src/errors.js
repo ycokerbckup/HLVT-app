@@ -57,6 +57,7 @@ const MAP = [
   [/dues_not_set/i, 'Dues rates have not been set yet. Ask the HOD.'],
   [/dues_not_applicable/i, 'Dues do not apply to your account right now.'],
   [/dues_bad_count/i, 'Pick how many months to pay.'],
+  [/ticket_invalid/i, 'That ticket could not be sent. Check the title and try again.'],
   [/dues_bad_range|dues_bad_amount/i, 'That dues amount or date range is not valid.'],
   [/roster_unavailable/i, 'This person is marked unavailable for those dates.'],
   [/unavailable_bad_range/i, 'Pick a valid date range. The end cannot be before the start.'],

@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import { IconChevron } from './icons';
+import DuesChart from './DuesChart';
 
 const naira = (k) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format((k || 0) / 100);
-const mshort = (m) => new Date(m + 'T12:00:00').toLocaleDateString('en-GB', { month: 'short' });
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const when = (iso) => { const now = new Date(); if (iso === ymd(now)) return 'Today'; const t = new Date(now); t.setDate(t.getDate() + 1); if (iso === ymd(t)) return 'Tomorrow'; return new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
 function Stat({ label, value, hint, warn, to }) {
@@ -19,11 +21,14 @@ function Meter({ a = 0, b = 0, c = 0, label }) {
 export function AdminDashboard() {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
-  useEffect(() => { supabase.rpc('admin_dashboard').then(({ data, error }) => (error ? setErr(friendly(error)) : setD(data))); }, []);
+  const [party, setParty] = useState([]);
+  useEffect(() => {
+    supabase.rpc('admin_dashboard').then(({ data, error }) => (error ? setErr(friendly(error)) : setD(data)));
+    supabase.rpc('upcoming_celebrations').then(({ data }) => setParty(data || []));
+  }, []);
   if (err) return <p className="msg" role="alert">{err}</p>;
   if (!d) return <div className="skeleton" style={{ height: 220 }} />;
   const { people, dues, wallet, items, attendance: a } = d;
-  const maxM = Math.max(1, ...(dues.months || []).map((m) => m.paid + m.owing));
   const todo = [
     [items.pending_people, 'sign-up', 'waiting for approval', '/approvals'],
     [wallet.awaiting_approval, 'withdrawal', 'awaiting HOD approval', '/wallet'],
@@ -32,6 +37,7 @@ export function AdminDashboard() {
     [items.unrostered, 'upcoming event', 'with nobody rostered', '/calendar'],
     [items.gear_overdue, 'gear item', 'overdue for return', '/inventory'],
     [items.gear_repair, 'gear item', 'in for repair', '/inventory'],
+    [items.open_tickets, 'open ticket', 'waiting for a reply', '/tickets'],
   ].filter(([n]) => n > 0);
   const att = a.on_time + a.late + a.absent;
   return (
@@ -45,17 +51,9 @@ export function AdminDashboard() {
       </div>
 
       <div className="card stack">
-        <div className="between"><p className="label">This month's dues</p><Link className="link-btn" to="/dues">Open tracker</Link></div>
-        <Meter a={dues.month_paid} c={dues.month_owing} label={`${dues.month_paid} paid, ${dues.month_owing} owing`} />
-        <p className="hint">{dues.month_paid} paid · {dues.month_owing} still owing · {naira(dues.month_collected)} collected</p>
-        <div className="bars" role="img" aria-label="Paid versus owing over the last months">
-          {(dues.months || []).map((m) => (
-            <div key={m.month} className="bar-col">
-              <div className="bar-stack" style={{ height: `${((m.paid + m.owing) / maxM) * 100}%` }}><i className="bar-owing" style={{ flex: m.owing }} /><i className="bar-paid" style={{ flex: m.paid }} /></div>
-              <span className="hint">{mshort(m.month)}</span>
-            </div>
-          ))}
-        </div>
+        <div className="between"><p className="label">Dues, last 6 months</p><Link className="link-btn" to="/dues">Open tracker</Link></div>
+        <DuesChart months={dues.months || []} hint={false} />
+        <p className="hint">{naira(dues.month_collected)} collected this month · {dues.month_paid} paid · {dues.month_owing} still owing</p>
         {dues.top_owing?.length > 0 && (
           <div className="group">
             {dues.top_owing.map((p) => <div key={p.id} className="item pad"><span className="item-main"><strong>{p.name}</strong><span className="hint">{p.months} month{p.months > 1 ? 's' : ''}</span></span><strong>{naira(p.kobo)}</strong></div>)}
@@ -71,6 +69,20 @@ export function AdminDashboard() {
             {todo.map(([n, noun, rest, to]) => <Link key={rest} to={to} className="item pad"><span className="item-main"><strong>{n} {noun}{n > 1 ? 's' : ''}</strong><span className="hint">{rest}</span></span><IconChevron /></Link>)}
           </div>
         ) : <p className="hint">Nothing needs attention right now.</p>}
+      </div>
+
+      <div className="card stack">
+        <p className="label">Celebrating in the next 7 days</p>
+        {party.length ? (
+          <div className="group">
+            {party.map((c) => (
+              <Link key={`${c.on_date}-${c.profile_id}-${c.kind}`} to={`/chat/dm/${c.profile_id}`} className="item pad">
+                <span className="item-main"><strong>{c.full_name}</strong><span className="hint">{c.label}</span></span>
+                <span className="chip">{when(c.on_date)}</span>
+              </Link>
+            ))}
+          </div>
+        ) : <p className="hint">No birthdays or milestones this week.</p>}
       </div>
 
       <div className="card stack">

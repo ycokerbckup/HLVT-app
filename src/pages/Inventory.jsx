@@ -33,6 +33,8 @@ export default function Inventory() {
   const [events, setEvents] = useState([]);
   const [people, setPeople] = useState([]);
   const [form, setForm] = useState(null);
+  const [tk, setTk] = useState({ title: '', body: '' });
+  const [sent, setSent] = useState('');
 
   const load = useCallback(async () => {
     const [i, c] = await Promise.all([
@@ -85,6 +87,12 @@ export default function Inventory() {
     p_item: sel.id, p_event: out.event || null, p_due: out.due ? new Date(out.due).toISOString() : null, p_note: out.note.trim() || null, p_for: out.who || null })); };
   const doBack = (e) => { e.preventDefault(); return run(() => supabase.rpc('return_item', { p_checkout: sel.out.id, p_condition: back.condition, p_note: back.note.trim() || null })); };
 
+  const doTicket = (e) => { e.preventDefault(); return run(async () => {
+    const r = await supabase.rpc('create_ticket', { p_kind: 'gear', p_title: tk.title.trim(), p_body: tk.body.trim() || null, p_item: sel.id });
+    if (!r.error) { setSent('Ticket sent. The HOD has been told.'); setTimeout(() => setSent(''), 5000); }
+    return r;
+  }); };
+
   async function save(e) {
     e.preventDefault();
     const f = form;
@@ -133,6 +141,7 @@ export default function Inventory() {
         </div>
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, tag or serial" aria-label="Search gear" />
       </div>
+      {sent && <p className="msg ok" role="status">{sent}</p>}
       {msg && !sel && !form && <p className="msg" role="alert">{msg}</p>}
       {items === null && <div className="skeleton" />}
       {items && shown.length === 0 && <p className="empty">{items.length === 0 ? (isAdmin ? 'No gear listed yet. Tap + to add some.' : 'No gear has been listed yet.') : 'Nothing matches.'}</p>}
@@ -189,8 +198,18 @@ export default function Inventory() {
                 ))}
               </div>
             </>)}
+            <button type="button" className="btn ghost" onClick={() => { setMsg(''); setTk({ title: '', body: '' }); setMode('ticket'); }}>Report a problem with this item</button>
             {msg && <p className="msg" role="alert">{msg}</p>}
           </div>
+        )}
+        {sel && mode === 'ticket' && (
+          <form id="gear-ticket" className="stack" onSubmit={doTicket}>
+            <p className="hint">Tell the HOD what is wrong with {sel.name}. This sends a ticket they will see on their dashboard.</p>
+            <label>What is wrong?<input value={tk.title} maxLength={120} onChange={(e) => setTk({ ...tk, title: e.target.value })} placeholder="e.g. Lens will not focus" /></label>
+            <label>Details (optional)<textarea rows={3} maxLength={1000} value={tk.body} onChange={(e) => setTk({ ...tk, body: e.target.value })} /></label>
+            {msg && <p className="msg" role="alert">{msg}</p>}
+            <div className="row-actions"><button className="btn" disabled={busy || tk.title.trim().length < 3}>{busy ? 'Sending...' : 'Send ticket'}</button><button type="button" className="btn ghost" onClick={() => setMode(null)}>Back</button></div>
+          </form>
         )}
         {sel && mode === 'out' && (
           <form id="gear-out" className="stack" onSubmit={doOut}>
