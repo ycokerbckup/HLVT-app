@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth, ROLE_LABEL } from '../auth';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
+import { saveTextFile } from '../platform/saveFile';
 import PageHead from '../components/PageHead';
 import Sheet from '../components/Sheet';
 import { IconChevron, IconNews, IconCheck, IconWallet, IconGear2, IconTeams, IconManage, IconTicket, IconDownload } from '../components/icons';
@@ -43,15 +44,7 @@ export default function More() {
     setBusy(false);
     if (error) return setMsg(friendly(error));
     const name = `hlvt-members-${new Date().toISOString().slice(0, 10)}.csv`;
-    const file = new File([toCsv(data || [])], name, { type: 'text/csv' });
-    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    if (ios && navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: 'HLVT members' }); return; } catch (e) { if (e?.name === 'AbortError') return; }
-    }
-    const url = URL.createObjectURL(file);
-    const a = document.createElement('a');
-    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    try { await saveTextFile(name, toCsv(data || []), 'text/csv', 'HLVT members'); } catch (e) { setMsg('Could not save the file. Please try again.'); }
   }
 
   async function deleteAccount() {

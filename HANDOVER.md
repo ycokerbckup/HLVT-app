@@ -52,7 +52,7 @@ Today notifications live in the `notifications` table and show in the in-app bel
 
 ## 6. Native checks before first release
 - Geolocation check-in: test in the shell. Browser geolocation works in Capacitor WebViews once the permission strings are set.
-- The CSV member export downloads a file in the browser. In the native shell it needs `@capacitor/filesystem` and `@capacitor/share`. Not done.
+- CSV member export: `src/platform/saveFile.js` opens the native share sheet in the iOS/Android shell (`@capacitor/filesystem` + `@capacitor/share`) and downloads in the browser. After pulling this change run `npx cap sync` once. The file holds members' contact details, so it is cached only until the share sheet closes. Test Android's share sheet on a real device.
 - Keyboard: `Keyboard.resize = body`. Test the chat composer on small iPhones and Android with the gesture bar.
 - Safe areas: CSS uses `env(safe-area-inset-*)`. The `native` class on `<html>` is available for platform tweaks.
 - Service worker: not verified inside the native shell. Decide whether to disable it there so updates ship only through store releases, and test it.
