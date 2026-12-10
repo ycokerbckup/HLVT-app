@@ -628,3 +628,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 @media (min-width: 640px) and (max-width: 1023px) {
   .page { max-width: 760px; }
 }
+
+/* ---- legal pages ---- */
+.legal { max-width: 720px; margin: 0 auto; padding: 24px 20px 64px; line-height: 1.6; }
+.legal h1 { font-size: clamp(1.8rem, 7vw, 2.4rem); margin: 12px 0 4px; }
+.legal h2 { font-size: 1.15rem; margin: 26px 0 6px; }
+.legal ul { padding-left: 20px; display: grid; gap: 8px; }
+.legal-links { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.legal-links .link-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+@media (max-width: 360px) { .legal { padding-left: 16px; padding-right: 16px; } }

@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-export const APP_ENV = import.meta.env.VITE_APP_ENV || 'staging';
+export const APP_ENV = import.meta.env.VITE_APP_ENV || (import.meta.env.PROD ? 'production' : 'staging');
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 

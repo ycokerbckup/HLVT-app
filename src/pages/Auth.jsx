@@ -57,6 +57,7 @@ export default function AuthPage() {
           {mode === 'signin' ? 'New here? Create an account' : 'Have an account? Sign in'}
         </button>
         {mode === 'signup' && <p className="hint">New accounts are reviewed by the HOD before access is given.</p>}
+        <div className="legal-links"><a className="link-btn" href="/terms">Terms</a><a className="link-btn" href="/privacy">Privacy policy</a></div>
       </form>
     </div>
   );

@@ -85,6 +85,8 @@ export default function More() {
       <div className="stack">
         <div className="section-title"><p className="label">Account</p></div>
         <div className="group">
+          <a className="item pad" href="/privacy"><span className="item-main"><strong>Privacy policy</strong></span><IconChevron /></a>
+          <a className="item pad" href="/terms"><span className="item-main"><strong>Terms of use</strong></span><IconChevron /></a>
           <button className="item pad" onClick={() => { setWord(''); setDelMsg(''); setDel(true); }}>
             <span className="item-main"><strong style={{ color: 'var(--err)' }}>Delete my account</strong><span className="hint">Erases your details and signs you out for good</span></span>
           </button>

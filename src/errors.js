@@ -60,6 +60,7 @@ const MAP = [
   [/chat_edit_window/i, 'Editing closes 1 minute after a message has been read.'],
   [/chat_delete_window/i, 'Deleting closes 5 minutes after a message has been read.'],
   [/chat_pin_limit/i, 'A chat can have up to 5 pinned messages. Unpin one first.'],
+  [/dev_read_only/i, 'This maintenance account is read-only here.'],
   [/ticket_invalid/i, 'That ticket could not be sent. Check the title and try again.'],
   [/dues_bad_range|dues_bad_amount/i, 'That dues amount or date range is not valid.'],
   [/roster_unavailable/i, 'This person is marked unavailable for those dates.'],

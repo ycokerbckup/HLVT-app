@@ -4,6 +4,7 @@ import { useAuth, ROLE_LABEL } from './auth';
 import { APP_ENV, configured, supabase } from './supabase';
 import { getTheme, setTheme } from './theme';
 import AuthPage from './pages/Auth';
+const Legal = lazy(() => import('./pages/Legal'));
 const Pending = lazy(() => import('./pages/Pending'));
 const Home = lazy(() => import('./pages/Home'));
 const Approvals = lazy(() => import('./pages/Approvals'));
@@ -146,6 +147,8 @@ export default function App() {
         <p>This build is missing its connection settings. Add the environment variables in Vercel, then redeploy.</p>
       </div></div>
     );
+  const { pathname } = useLocation();
+  if (pathname === '/privacy' || pathname === '/terms') return <Suspense fallback={<Loading />}><Legal kind={pathname.slice(1)} /></Suspense>;
   if (loading) return <Loading />;
   if (!session) return <AuthPage />;
   if (!profile) return <Loading />;
