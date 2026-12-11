@@ -724,3 +724,31 @@ html, body { overflow-x: clip; }
   .abig.long { font-size: clamp(3.6rem, 6.4vw, 5.6rem); }
 }
 @media (prefers-reduced-motion: reduce) { .auth2 .orb, .rec b { animation: none; } }
+
+/* ---- dues coming soon: construction scene ---- */
+.soon-art { width: min(340px, 88vw); aspect-ratio: 280 / 230; }
+.c-ground { fill: var(--ink); opacity: .85; }
+.c-tape rect { fill: #f2b01e; }
+.c-tape path { stroke: #1b1b19; stroke-width: 5; fill: none; }
+.c-frame, .c-mast { stroke: var(--ink); stroke-width: 2; fill: none; opacity: .75; }
+.c-floor { fill: var(--accent); transform-box: fill-box; transform-origin: bottom; opacity: 0; animation: cBuild 8s ease-in-out infinite; }
+.c-floor.f1 { animation-delay: .2s; } .c-floor.f2 { animation-delay: 1.4s; } .c-floor.f3 { animation-delay: 2.6s; } .c-floor.f4 { animation-delay: 3.8s; }
+@keyframes cBuild { 0% { opacity: 0; transform: translateY(-14px); } 8% { opacity: 1; transform: translateY(0); } 84% { opacity: 1; } 96%, 100% { opacity: 0; } }
+.c-cab { fill: var(--ink); }
+.c-arm { stroke: var(--ink); stroke-width: 3; fill: none; stroke-linejoin: round; }
+.c-counter { fill: var(--ink); }
+.c-trolley { fill: var(--ink); animation: cSlide 8s ease-in-out infinite; }
+@keyframes cSlide { 0%, 8% { transform: translateX(0); } 40%, 52% { transform: translateX(70px); } 92%, 100% { transform: translateX(0); } }
+.c-rope { stroke: var(--ink); stroke-width: 2; fill: none; }
+.c-hook { stroke: var(--ink); stroke-width: 3; fill: none; }
+.c-block { fill: var(--accent); stroke: var(--ink); stroke-width: 2; }
+.c-bandline { stroke: var(--ink); stroke-width: 1.5; opacity: .5; }
+.c-load { transform-box: fill-box; transform-origin: top; animation: cSway 4s ease-in-out infinite; }
+@keyframes cSway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.c-hat path:first-child { fill: #f2b01e; }
+.c-hat rect { fill: #f2b01e; stroke: var(--ink); stroke-width: 2; }
+.c-hat > path:first-child { stroke: var(--ink); stroke-width: 2; }
+.c-hat-ridge { stroke: var(--ink); stroke-width: 2.5; fill: none; opacity: .6; }
+.c-hat { transform-box: fill-box; transform-origin: bottom center; animation: cHat 5s ease-in-out infinite; }
+@keyframes cHat { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .c-floor { animation: none; opacity: 1; } .c-trolley, .c-load, .c-hat { animation: none; } }

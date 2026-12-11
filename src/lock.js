@@ -9,9 +9,10 @@ const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
 export async function lockSupported() {
   try { return !!window.PublicKeyCredential && (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch { return false; }
 }
-export const lockEnabled = (uid) => { try { return !!localStorage.getItem(KEY + uid); } catch { return false; } };
+const read = (uid, slot) => { try { return localStorage.getItem(KEY + slot + '.' + uid) || (slot === 'lock' ? localStorage.getItem(KEY + uid) : null); } catch { return null; } };
+export const lockEnabled = (uid, slot = 'lock') => !!read(uid, slot);
 
-export async function enableLock(uid, name) {
+export async function enableLock(uid, name, slot = 'lock') {
   const cred = await navigator.credentials.create({
     publicKey: {
       challenge: rnd(32), rp: { name: 'HLVT', id: location.hostname },
@@ -22,15 +23,15 @@ export async function enableLock(uid, name) {
     },
   });
   if (!cred) throw new Error('cancelled');
-  localStorage.setItem(KEY + uid, enc(cred.rawId));
+  localStorage.setItem(KEY + slot + '.' + uid, enc(cred.rawId));
 }
 
-export async function unlockWithDevice(uid) {
-  const id = dec(localStorage.getItem(KEY + uid));
+export async function unlockWithDevice(uid, slot = 'lock') {
+  const id = dec(read(uid, slot));
   const res = await navigator.credentials.get({
     publicKey: { challenge: rnd(32), rpId: location.hostname, allowCredentials: [{ type: 'public-key', id }], userVerification: 'required', timeout: 60000 },
   });
   if (!res) throw new Error('cancelled');
 }
 
-export function disableLock(uid) { try { localStorage.removeItem(KEY + uid); } catch { /* ignore */ } }
+export function disableLock(uid) { try { localStorage.removeItem(KEY + 'lock.' + uid); localStorage.removeItem(KEY + uid); } catch { /* ignore */ } }

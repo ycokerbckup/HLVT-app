@@ -6,6 +6,7 @@ import { getTheme, setTheme } from './theme';
 import AuthPage from './pages/Auth';
 const Legal = lazy(() => import('./pages/Legal'));
 import LockGate from './components/LockGate';
+import MoneyGate from './components/MoneyGate';
 const Reset = lazy(() => import('./pages/Reset'));
 const Pending = lazy(() => import('./pages/Pending'));
 const Home = lazy(() => import('./pages/Home'));
@@ -156,5 +157,5 @@ export default function App() {
   if (!session) return <AuthPage />;
   if (!profile) return <Loading />;
   if (profile.status === 'pending') return <Suspense fallback={<Loading />}><Pending profile={profile} /></Suspense>;
-  return <LockGate><CelebrationProvider><Suspense fallback={<Loading />}>{profile.status === 'suspended' ? <HeldShell /> : !profile.details_done_at ? <Details /> : <Shell />}</Suspense></CelebrationProvider></LockGate>;
+  return <LockGate><MoneyGate><CelebrationProvider><Suspense fallback={<Loading />}>{profile.status === 'suspended' ? <HeldShell /> : !profile.details_done_at ? <Details /> : <Shell />}</Suspense></CelebrationProvider></MoneyGate></LockGate>;
 }

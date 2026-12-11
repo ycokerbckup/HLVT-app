@@ -6,6 +6,7 @@ import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import PageHead from '../components/PageHead';
 import Sheet from '../components/Sheet';
+import { confirmMoney } from '../components/MoneyGate';
 import { Link } from 'react-router-dom';
 import { IconHeart, IconArrowUp, IconChart, IconPlus, IconGear, IconRefresh, IconWallet, IconEye, IconEyeOff } from '../components/icons';
 
@@ -74,6 +75,7 @@ export default function Wallet() {
 
   async function startGive(e) {
     e.preventDefault();
+    if (!(await confirmMoney(profile))) return setMsg('Confirmation cancelled. Nothing was sent.');
     setBusy(true); setMsg('');
     const { data, error } = await supabase.functions.invoke('wallet-pay', { body: { action: 'init', amount_naira: Number(give.amount), purpose: give.purpose, note: give.note } });
     if (error || !data?.ok) { setBusy(false); return setMsg(friendly(new Error(data?.error || 'wallet_pay_failed'))); }
@@ -83,6 +85,7 @@ export default function Wallet() {
   const unpaid = (dues?.months || []).filter((m) => m.status === 'owing' || m.status === 'upcoming');
   const maxMonths = Math.min(unpaid.length, owingMonths.length + 12);
   async function startDues() {
+    if (!(await confirmMoney(profile))) return setMsg('Confirmation cancelled. Nothing was sent.');
     setBusy(true); setMsg('');
     const { data, error } = await supabase.functions.invoke('wallet-pay', { body: { action: 'init', kind: 'dues', months: due.months } });
     if (error || !data?.ok) { setBusy(false); return setMsg(friendly(new Error(data?.error || 'wallet_pay_failed'))); }
@@ -95,7 +98,9 @@ export default function Wallet() {
     setBanner(data?.status === 'success' ? 'Payment confirmed.' : 'Still waiting for confirmation from Paystack.');
     load();
   }
+  const MONEY = ['request_withdrawal', 'confirm_disbursed', 'set_treasurer'];
   async function rpc(name, args, after) {
+    if ((MONEY.includes(name) || (name === 'decide_withdrawal' && args.p_approve)) && !(await confirmMoney(profile))) return setMsg('Confirmation cancelled. Nothing was changed.');
     setBusy(true); setMsg('');
     const { error } = await supabase.rpc(name, args);
     setBusy(false);
