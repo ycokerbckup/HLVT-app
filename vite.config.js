@@ -10,7 +10,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      workbox: { globIgnores: ['**/*-@(cyrillic|cyrillic-ext|vietnamese|latin-ext|greek)*.woff2'] },
+      workbox: { importScripts: ['push-sw.js'], globIgnores: ['**/*-@(cyrillic|cyrillic-ext|vietnamese|latin-ext|greek)*.woff2'] },
       includeAssets: ['favicon.ico', 'favicon.png', 'apple-touch-icon.png', 'logo-mark.png'],
       manifest: {
         name: 'HLVT',

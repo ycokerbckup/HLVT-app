@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth, ROLE_LABEL } from '../auth';
 import { supabase } from '../supabase';
@@ -6,6 +6,7 @@ import { friendly } from '../errors';
 import { saveTextFile } from '../platform/saveFile';
 import PageHead from '../components/PageHead';
 import Sheet from '../components/Sheet';
+import { pushState, enablePush, disablePush, isIosBrowser } from '../push';
 import { IconChevron, IconNews, IconCheck, IconWallet, IconGear2, IconTeams, IconManage, IconTicket, IconDownload } from '../components/icons';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -27,6 +28,13 @@ export default function More() {
   const { isAdmin } = useAuth();
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [pst, setPst] = useState('unsupported');
+  const [pmsg, setPmsg] = useState('');
+  useEffect(() => { pushState().then(setPst).catch(() => {}); }, []);
+  async function togglePush() {
+    setPmsg('');
+    try { setPst(pst === 'on' ? await disablePush() : await enablePush()); } catch (e) { setPmsg(e.message || 'Could not change notifications.'); }
+  }
   const [del, setDel] = useState(false);
   const [word, setWord] = useState('');
   const [delMsg, setDelMsg] = useState('');
@@ -85,12 +93,19 @@ export default function More() {
       <div className="stack">
         <div className="section-title"><p className="label">Account</p></div>
         <div className="group">
+          {(pst !== 'unsupported' || isIosBrowser()) && (
+            <button className="item pad" onClick={togglePush} disabled={pst === 'blocked' || pst === 'unsupported'}>
+              <span className="item-main"><strong>Notifications on this device</strong>
+                <span className="hint">{pst === 'on' ? 'On. Tap to turn off.' : pst === 'blocked' ? 'Blocked in your browser settings.' : pst === 'unsupported' ? 'Add HLVT to your Home Screen first, then turn this on.' : 'Off. Tap to get alerts for messages and updates.'}</span></span>
+            </button>
+          )}
           <a className="item pad" href="/privacy"><span className="item-main"><strong>Privacy policy</strong></span><IconChevron /></a>
           <a className="item pad" href="/terms"><span className="item-main"><strong>Terms of use</strong></span><IconChevron /></a>
           <button className="item pad" onClick={() => { setWord(''); setDelMsg(''); setDel(true); }}>
             <span className="item-main"><strong style={{ color: 'var(--err)' }}>Delete my account</strong><span className="hint">Erases your details and signs you out for good</span></span>
           </button>
         </div>
+        {pmsg && <p className="msg" role="alert">{pmsg}</p>}
       </div>
       <Sheet open={del} onClose={() => setDel(false)} title="Delete your account?"
         footer={<button className="btn danger block" disabled={busy || word.trim().toUpperCase() !== 'DELETE'} onClick={deleteAccount}>{busy ? 'Deleting...' : 'Delete my account'}</button>}>
