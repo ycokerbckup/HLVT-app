@@ -6,6 +6,7 @@ import { friendly } from '../errors';
 import { saveTextFile } from '../platform/saveFile';
 import PageHead from '../components/PageHead';
 import Sheet from '../components/Sheet';
+import { lockSupported, lockEnabled, enableLock, disableLock } from '../lock';
 import { pushState, enablePush, disablePush, isIosBrowser } from '../push';
 import { IconChevron, IconNews, IconCheck, IconWallet, IconGear2, IconTeams, IconManage, IconTicket, IconDownload } from '../components/icons';
 
@@ -25,7 +26,15 @@ function toCsv(rows) {
 }
 
 export default function More() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, profile } = useAuth();
+  const [lockOk, setLockOk] = useState(false);
+  const [lockOn, setLockOn] = useState(false);
+  useEffect(() => { lockSupported().then(setLockOk); if (profile?.id) setLockOn(lockEnabled(profile.id)); }, [profile?.id]);
+  async function toggleLock() {
+    setPmsg('');
+    if (lockOn) { disableLock(profile.id); return setLockOn(false); }
+    try { await enableLock(profile.id, profile.full_name); setLockOn(true); } catch (e) { setPmsg(e?.name === 'NotAllowedError' ? 'Face ID setup was cancelled.' : 'This device could not turn on Face ID lock.'); }
+  }
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [pst, setPst] = useState('unsupported');
@@ -93,6 +102,12 @@ export default function More() {
       <div className="stack">
         <div className="section-title"><p className="label">Account</p></div>
         <div className="group">
+          {lockOk && (
+            <button className="item pad" onClick={toggleLock}>
+              <span className="item-main"><strong>Lock with Face ID or passcode</strong>
+                <span className="hint">{lockOn ? 'On. HLVT asks for Face ID or your passcode when you come back to it. Tap to turn off.' : 'Off. Tap to require Face ID or your passcode to open HLVT on this phone.'}</span></span>
+            </button>
+          )}
           {(pst !== 'unsupported' || isIosBrowser()) && (
             <button className="item pad" onClick={togglePush} disabled={pst === 'blocked' || pst === 'unsupported'}>
               <span className="item-main"><strong>Notifications on this device</strong>
