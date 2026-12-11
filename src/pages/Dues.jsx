@@ -1,5 +1,8 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '../auth';
+import { useDuesEnabled } from '../lib/features';
+import DuesSoon from '../components/DuesSoon';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import PageHead from '../components/PageHead';
@@ -12,7 +15,7 @@ const iso = (d) => d.toISOString().slice(0, 10);
 const monthStart = (d) => new Date(Date.UTC(d.getFullYear(), d.getMonth(), 1));
 const endOf = (m) => { const d = new Date(m + 'T12:00:00'); return iso(new Date(Date.UTC(d.getFullYear(), d.getMonth() + 1, 0))); };
 
-export default function Dues() {
+function DuesTracker() {
   const { profile } = useAuth();
   const isHod = profile.role === 'hod';
   const [month, setMonth] = useState('all');
@@ -101,4 +104,12 @@ export default function Dues() {
       </Sheet>
     </section>
   );
+}
+
+export default function Dues() {
+  const { isAdmin } = useAuth();
+  const { ready, enabled } = useDuesEnabled();
+  if (!ready) return <div className="stack" aria-busy="true"><div className="skeleton" style={{ height: 120 }} /><div className="skeleton" style={{ height: 80 }} /></div>;
+  if (!enabled) return <DuesSoon />;
+  return isAdmin ? <DuesTracker /> : <Navigate to="/wallet" replace />;
 }

@@ -4,6 +4,7 @@ import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import { IconChevron } from './icons';
 import DuesChart from './DuesChart';
+import { useDuesEnabled } from '../lib/features';
 
 const naira = (k) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format((k || 0) / 100);
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -19,6 +20,7 @@ function Meter({ a = 0, b = 0, c = 0, label }) {
 }
 
 export function AdminDashboard() {
+  const { enabled: duesOn } = useDuesEnabled();
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
   const [party, setParty] = useState([]);
@@ -45,11 +47,14 @@ export function AdminDashboard() {
       <div className="section-title"><p className="label">Department at a glance</p></div>
       <div className="stat-grid">
         <Stat label="Active members" value={people.active} hint={`${people.assimilation} in assimilation`} to="/approvals" />
-        <Stat label="Owing dues" value={dues.all_owing.people} hint={`${naira(dues.all_owing.kobo)} in total`} warn={dues.all_owing.people > 0} to="/dues" />
+        {duesOn ? (
+          <Stat label="Owing dues" value={dues.all_owing.people} hint={`${naira(dues.all_owing.kobo)} in total`} warn={dues.all_owing.people > 0} to="/dues" />
+        ) : <Stat label="Dues" value="Soon" hint="Opens after Paystack set-up" to="/dues" />}
         <Stat label="Balance" value={naira(wallet.balance_kobo)} hint={`${naira(wallet.in_month_kobo)} in this month`} to="/wallet" />
         <Stat label="Unavailable" value={people.unavailable} hint={`${people.suspended} suspended`} />
       </div>
 
+      {duesOn ? (
       <div className="card stack">
         <div className="between"><p className="label">Dues, last 6 months</p><Link className="link-btn" to="/dues">Open tracker</Link></div>
         <DuesChart months={dues.months || []} hint={false} />
@@ -61,6 +66,9 @@ export function AdminDashboard() {
         )}
         <p className="hint">Reminders go to members who owe on the 15th and the 25th of each month.</p>
       </div>
+      ) : (
+        <Link to="/dues" className="card item pad"><span className="item-main"><strong>Dues are coming soon</strong><span className="hint">Payments open once our Paystack set-up is cleared.</span></span><IconChevron /></Link>
+      )}
 
       <div className="card stack">
         <p className="label">Needs attention</p>
@@ -104,6 +112,7 @@ export function AdminDashboard() {
 }
 
 export function LeadDashboard() {
+  const { enabled: duesOn } = useDuesEnabled();
   const [d, setD] = useState(null);
   useEffect(() => { supabase.rpc('lead_dashboard').then(({ data }) => setD(Array.isArray(data) ? data : [])); }, []);
   if (!d || !d.length) return null;
@@ -119,7 +128,7 @@ export function LeadDashboard() {
               <Stat label="Next 14 days" value={t.upcoming} hint="events" />
               <Stat label="Not rostered" value={t.unrostered} warn={t.unrostered > 0} />
               <Stat label="Open covers" value={t.open_covers} warn={t.open_covers > 0} />
-              <Stat label="Owing dues" value={t.dues_owing} hint={`${t.unavailable} unavailable`} warn={t.dues_owing > 0} />
+              {duesOn ? <Stat label="Owing dues" value={t.dues_owing} hint={`${t.unavailable} unavailable`} warn={t.dues_owing > 0} /> : <Stat label="Dues" value="Soon" hint="Opens after Paystack set-up" />}
             </div>
             <Meter a={t.on_time} b={t.late} c={t.absent} label="Team attendance" />
             <p className="hint">{att ? `${Math.round((t.on_time / att) * 100)}% on time, last 30 days` : 'No check-ins in the last 30 days'}</p>

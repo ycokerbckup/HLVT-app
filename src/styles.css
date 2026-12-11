@@ -637,3 +637,29 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .legal-links { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .legal-links .link-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
 @media (max-width: 360px) { .legal { padding-left: 16px; padding-right: 16px; } }
+
+/* ---- dues coming soon ---- */
+.soon { text-align: center; }
+.soon-art { width: min(300px, 80vw); aspect-ratio: 240 / 220; margin: 4px auto 0; }
+.soon-copy h2 { font-size: clamp(1.5rem, 6.5vw, 2rem); }
+.soon-copy p { color: var(--muted); max-width: 34ch; margin: 0 auto; }
+.soon-list { list-style: none; padding: 0; display: grid; gap: 10px; text-align: left; }
+.soon-list li { padding: 14px 16px; border-radius: 16px; background: var(--glass-strong); border: 1px solid var(--line); line-height: 1.45; }
+.soon-list b { display: block; }
+.soon-glow { fill: var(--accent-soft); animation: soonBreathe 4s ease-in-out infinite; transform-origin: 120px 125px; }
+.soon-jar { fill: var(--glass-strong); stroke: var(--ink); stroke-width: 3; stroke-opacity: .85; }
+.soon-lid { fill: var(--ink); }
+.soon-fill { fill: var(--accent); opacity: .85; transform-box: fill-box; transform-origin: bottom; animation: soonFill 7.2s ease-in-out infinite; clip-path: inset(0 0 0 0 round 0 0 10px 10px); }
+.coin { animation: soonDrop 3.6s cubic-bezier(.5, 0, .9, .6) infinite; opacity: 0; }
+.coin circle:first-child { fill: var(--accent); }
+.coin .ring { fill: none; stroke: var(--on-accent); stroke-width: 1.5; opacity: .7; }
+.coin text { fill: var(--on-accent); font: 700 13px var(--font-display, inherit); }
+.coin.c2 { animation-delay: 1.2s; }
+.coin.c3 { animation-delay: 2.4s; }
+.soon-spark path { fill: var(--accent); transform-box: fill-box; transform-origin: center; animation: soonTwinkle 2.8s ease-in-out infinite; }
+.soon-spark.s2 path { animation-delay: .7s; } .soon-spark.s3 path { animation-delay: 1.4s; } .soon-spark.s4 path { animation-delay: 2.1s; }
+@keyframes soonDrop { 0% { transform: translateY(-20px); opacity: 0; } 12% { opacity: 1; } 62% { transform: translateY(128px); opacity: 1; } 72% { transform: translateY(134px); opacity: 0; } 100% { transform: translateY(134px); opacity: 0; } }
+@keyframes soonFill { 0% { transform: scaleY(.12); } 80% { transform: scaleY(.85); } 100% { transform: scaleY(.12); } }
+@keyframes soonTwinkle { 0%, 100% { transform: scale(.4); opacity: .3; } 50% { transform: scale(1); opacity: 1; } }
+@keyframes soonBreathe { 0%, 100% { transform: scale(.96); } 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .coin, .soon-spark path, .soon-glow, .soon-fill { animation: none; } .coin { opacity: 0; } .soon-fill { transform: scaleY(.5); } }

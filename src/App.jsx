@@ -101,7 +101,7 @@ function Shell() {
           <Route path="/learn" element={<Learn />} />
           <Route path="/wallet" element={<Wallet />} />
           <Route path="/onboarding" element={<Onboarding />} />
-          {isAdmin && <Route path="/dues" element={<Dues />} />}
+          <Route path="/dues" element={<Dues />} />
           {isAdmin && <Route path="/teams" element={<Teams />} />}
           {isAdmin && <Route path="/approvals" element={<Approvals />} />}
           <Route path="*" element={<Navigate to="/" replace />} />

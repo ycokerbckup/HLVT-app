@@ -1,3 +1,4 @@
+import { useDuesEnabled } from '../lib/features';
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth';
@@ -33,6 +34,7 @@ export default function Wallet() {
   const toggleHide = () => setHide((h) => { try { localStorage.setItem('hlvt.hideBalance', h ? '0' : '1'); } catch { /* private mode */ } return !h; });
   const [give, setGive] = useState(null);
   const [dues, setDues] = useState(null);
+  const { enabled: duesOn } = useDuesEnabled();
   const [due, setDue] = useState(null);
   const [req, setReq] = useState(null);
   const [decline, setDecline] = useState(null);
@@ -120,12 +122,12 @@ export default function Wallet() {
         </div>
       </div>
       <div className="actions">
-        {dues?.applies && <button className="act" onClick={() => { setMsg(''); setDue({ months: Math.max(1, Math.min(owingMonths.length || 1, maxMonths)) }); }}><span><IconWallet /></span>Pay dues</button>}
+        {dues?.applies && duesOn && <button className="act" onClick={() => { setMsg(''); setDue({ months: Math.max(1, Math.min(owingMonths.length || 1, maxMonths)) }); }}><span><IconWallet /></span>Pay dues</button>}
         {!held && <button className="act" onClick={() => { setMsg(''); setGive({ amount: '', purpose: 'equipment', note: '' }); }}><span><IconHeart /></span>Give</button>}
         {isTreasurer && <button className="act" onClick={() => { setMsg(''); setReq({ amount: '', reason: '' }); }}><span><IconArrowUp /></span>Withdraw</button>}
-        {isAdmin && <Link className="act" to="/dues"><span><IconChart /></span>Dues</Link>}
+        {(isAdmin || (dues?.applies && !duesOn)) && <Link className="act" to="/dues"><span><IconChart /></span>Dues</Link>}
       </div>
-      {dues?.applies && <p className="hint center-text">{owingMonths.length ? `You owe ${owingMonths.length} month${owingMonths.length > 1 ? 's' : ''}, ${naira(owingMonths.length * dues.rate_kobo)}.` : 'Your dues are up to date.'}</p>}
+      {dues?.applies && duesOn && <p className="hint center-text">{owingMonths.length ? `You owe ${owingMonths.length} month${owingMonths.length > 1 ? 's' : ''}, ${naira(owingMonths.length * dues.rate_kobo)}.` : 'Your dues are up to date.'}</p>}
       {banner && <p className="msg ok" role="status">{banner}</p>}
       {msg && !give && !due && !req && !decline && !setup && <p className="msg" role="alert">{msg}</p>}
       {tabs.length > 1 && (
