@@ -671,7 +671,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .auth2 .o2 { width: 300px; height: 300px; bottom: 80px; left: -140px; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 28%, transparent), transparent 70%); animation: drift 18s ease-in-out infinite alternate-reverse; }
 html, body { overflow-x: clip; }
 @keyframes drift { to { transform: translate(-30px, 40px) scale(1.12); } }
-.astrip { display: flex; gap: 10px; position: fixed; top: calc(10px + var(--safe-t)); left: 0; right: 0; justify-content: center; opacity: .35; pointer-events: none; }
+.astrip { display: flex; gap: 10px; position: absolute; top: calc(10px + var(--safe-t)); left: 0; right: 0; z-index: -1; justify-content: center; opacity: .35; pointer-events: none; }
 .astrip i { width: 12px; height: 7px; border-radius: 2px; background: var(--ink); opacity: .45; }
 .atop { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; }
 .rec { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 99px; background: var(--glass); border: 1px solid var(--line); font-weight: 700; font-size: .72rem; letter-spacing: .16em; }
@@ -683,6 +683,7 @@ html, body { overflow-x: clip; }
 .aeyebrow { margin: 0 0 14px; color: var(--accent); font-weight: 700; font-size: 1.02rem; letter-spacing: -.005em; }
 .abig { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(3.4rem, 17vw, 5.6rem); line-height: .94; letter-spacing: -.045em; font-variation-settings: 'opsz' 96; }
 .abig span { display: block; }
+.abig.long { font-size: clamp(2.7rem, 13.2vw, 4.6rem); }
 .abig em { font-style: normal; color: var(--accent); }
 .alede { margin: 22px 0 0; max-width: 30ch; color: var(--muted); font-size: 1.12rem; line-height: 1.45; }
 .acard { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 28px 24px 22px; border-radius: 34px; background: var(--glass-strong); border: 1px solid var(--line); box-shadow: var(--shadow); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
@@ -720,5 +721,6 @@ html, body { overflow-x: clip; }
   .auth2 > .acard { grid-column: 2; grid-row: 2; }
   .auth2 > .legal-links { grid-column: 1 / -1; grid-row: 3; }
   .abig { font-size: clamp(4.5rem, 8vw, 7rem); }
+  .abig.long { font-size: clamp(3.6rem, 6.4vw, 5.6rem); }
 }
 @media (prefers-reduced-motion: reduce) { .auth2 .orb, .rec b { animation: none; } }

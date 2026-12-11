@@ -50,7 +50,7 @@ export function AuthFrame({ eyebrow, lines, lede, children }) {
       </header>
       <section className="ahero">
         <p className="aeyebrow">{eyebrow}</p>
-        <h1 className="abig">{lines.map((l, i) => <span key={l}>{l}{i === lines.length - 1 && <em>.</em>}</span>)}</h1>
+        <h1 className={`abig${lines.some((l) => l.length > 7) ? " long" : ""}`}>{lines.map((l, i) => <span key={l}>{l}{i === lines.length - 1 && <em>.</em>}</span>)}</h1>
         <p className="alede">{lede}</p>
       </section>
       {children}
