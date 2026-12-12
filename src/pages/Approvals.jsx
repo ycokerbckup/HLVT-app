@@ -79,7 +79,7 @@ export default function Approvals() {
       {rows.length > 0 && (
         <div className="group">
           {rows.map((r) => (
-            <div className="item static pad" key={r.id}>
+            <div className="item static pad wrapact" key={r.id}>
               <Avatar id={r.id} name={r.full_name} path={r.avatar_path} />
               <span className="item-main">
                 <strong>{r.full_name || 'No name'}</strong>
@@ -91,6 +91,7 @@ export default function Approvals() {
                 ) : <span className="hint">{ROLE_LABEL[r.role]}</span>}
                 {away[r.id] && <span className="badge soft">Unavailable{away[r.id].ends_on ? ` until ${new Date(away[r.id].ends_on + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}</span>}
               </span>
+              <span className="item-actions">
               {r.status === 'active' && <button className="link-btn" onClick={() => { setMsg(''); setJd({ id: r.id, name: r.full_name, date: r.joined_at ? r.joined_at.slice(0, 10) : '' }); }}>Join date</button>}
               {r.status === 'active' && (away[r.id]
                 ? <button className="link-btn" onClick={() => back(r.id)}>Available again</button>
@@ -98,6 +99,7 @@ export default function Approvals() {
               {r.status === 'pending' && <button className="btn sm" onClick={() => update(r.id, { status: 'active' })}>Approve</button>}
               {r.status === 'active' && r.role === 'assimilation_member' && <button className="btn sm" onClick={() => update(r.id, { role: 'member' })}>Promote</button>}
               {r.status === 'active' && r.role !== 'assimilation_member' && <button className="link-btn" onClick={() => update(r.id, { status: 'suspended' })}>Hold</button>}
+              </span>
               {r.status === 'suspended' && <><span className="badge soft">On hold</span><button className="link-btn" onClick={() => update(r.id, { status: 'active' })}>Restore</button></>}
             </div>
           ))}

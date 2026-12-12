@@ -1,3 +1,4 @@
+import Switch from '../components/Switch.jsx';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth, ROLE_LABEL } from '../auth';
@@ -103,15 +104,17 @@ export default function More() {
         <div className="section-title"><p className="label">Account</p></div>
         <div className="group">
           {lockOk && (
-            <button className="item pad" onClick={toggleLock}>
+            <button className="item pad sw-row" onClick={toggleLock}>
               <span className="item-main"><strong>Lock with Face ID or passcode</strong>
                 <span className="hint">{lockOn ? 'On. HLVT asks for Face ID or your passcode when you come back to it. Tap to turn off.' : 'Off. Tap to require Face ID or your passcode to open HLVT on this phone.'}</span></span>
+              <Switch on={lockOn} label="Face ID or passcode lock" />
             </button>
           )}
           {(pst !== 'unsupported' || isIosBrowser()) && (
-            <button className="item pad" onClick={togglePush} disabled={pst === 'blocked' || pst === 'unsupported'}>
+            <button className="item pad sw-row" onClick={togglePush} disabled={pst === 'blocked' || pst === 'unsupported'}>
               <span className="item-main"><strong>Notifications on this device</strong>
                 <span className="hint">{pst === 'on' ? 'On. Tap to turn off.' : pst === 'blocked' ? 'Blocked in your browser settings.' : pst === 'unsupported' ? 'Add HLVT to your Home Screen first, then turn this on.' : 'Off. Tap to get alerts for messages and updates.'}</span></span>
+              <Switch on={pst === 'on'} label="Notifications on this device" />
             </button>
           )}
           <a className="item pad" href="/privacy"><span className="item-main"><strong>Privacy policy</strong></span><IconChevron /></a>

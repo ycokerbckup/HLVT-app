@@ -23,6 +23,8 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
 
     if (body.action === "init") {
+      const { data: on } = await db.rpc("dues_enabled");
+      if (on !== true) return json({ ok: false, error: "payments_locked" });
       const reference = "hlvt_" + crypto.randomUUID().replace(/-/g, "");
       let kobo: number, purpose: string, note: string | null = null, duesMonths: string[] | null = null;
       if (body.kind === "dues") {

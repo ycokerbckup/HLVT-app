@@ -1,3 +1,4 @@
+import Switch from '../components/Switch.jsx';
 import { useState } from 'react';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';

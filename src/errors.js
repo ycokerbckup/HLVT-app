@@ -57,6 +57,7 @@ const MAP = [
   [/dm_not_allowed/i, 'You cannot message this person.'],
   [/birthday_incomplete/i, 'Pick both a month and a day.'],
   [/birthday_invalid/i, 'That day does not exist in that month.'],
+  [/payments_locked|dues_locked/i, 'Payments are not open yet. They will switch on when the HOD opens them.'],
   [/dues_not_set/i, 'Dues rates have not been set yet. Ask the HOD.'],
   [/dues_not_applicable/i, 'Dues do not apply to your account right now.'],
   [/dues_bad_count/i, 'Pick how many months to pay.'],

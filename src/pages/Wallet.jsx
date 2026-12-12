@@ -128,8 +128,8 @@ export default function Wallet() {
       </div>
       <div className="actions">
         {dues?.applies && duesOn && <button className="act" onClick={() => { setMsg(''); setDue({ months: Math.max(1, Math.min(owingMonths.length || 1, maxMonths)) }); }}><span><IconWallet /></span>Pay dues</button>}
-        {!held && <button className="act" onClick={() => { setMsg(''); setGive({ amount: '', purpose: 'equipment', note: '' }); }}><span><IconHeart /></span>Give</button>}
-        {isTreasurer && <button className="act" onClick={() => { setMsg(''); setReq({ amount: '', reason: '' }); }}><span><IconArrowUp /></span>Withdraw</button>}
+        {!held && <button className={duesOn ? 'act' : 'act locked'} disabled={!duesOn} onClick={() => { setMsg(''); setGive({ amount: '', purpose: 'equipment', note: '' }); }}><span><IconHeart /></span>Give{!duesOn && <em className="soon-tag">Soon</em>}</button>}
+        {isTreasurer && <button className={duesOn ? 'act' : 'act locked'} disabled={!duesOn} onClick={() => { setMsg(''); setReq({ amount: '', reason: '' }); }}><span><IconArrowUp /></span>Withdraw{!duesOn && <em className="soon-tag">Soon</em>}</button>}
         {(isAdmin || (dues?.applies && !duesOn)) && <Link className="act" to="/dues"><span><IconChart /></span>Dues</Link>}
       </div>
       {dues?.applies && duesOn && <p className="hint center-text">{owingMonths.length ? `You owe ${owingMonths.length} month${owingMonths.length > 1 ? 's' : ''}, ${naira(owingMonths.length * dues.rate_kobo)}.` : 'Your dues are up to date.'}</p>}
