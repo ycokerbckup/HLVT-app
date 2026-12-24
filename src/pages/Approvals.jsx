@@ -6,6 +6,7 @@ import PageHead from '../components/PageHead';
 import ManageTabs from '../components/ManageTabs';
 import Sheet from '../components/Sheet';
 import Avatar from '../components/Avatar';
+import MemberCard from '../components/MemberCard';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -13,6 +14,7 @@ const PAGE = 20;
 
 export default function Approvals() {
   const [tab, setTab] = useState('pending');
+  const [who, setWho] = useState(null);
   const [rows, setRows] = useState([]);
   const [page, setPage] = useState(0);
   const [more, setMore] = useState(false);
@@ -82,7 +84,7 @@ export default function Approvals() {
             <div className="item static pad wrapact" key={r.id}>
               <Avatar id={r.id} name={r.full_name} path={r.avatar_path} />
               <span className="item-main">
-                <strong>{r.full_name || 'No name'}</strong>
+                {tab === 'all' && r.status === 'active' ? <button type="button" className="name-btn" onClick={() => setWho({ id: r.id, name: r.full_name, avatar_path: r.avatar_path })}><strong>{r.full_name || 'No name'}</strong></button> : <strong>{r.full_name || 'No name'}</strong>}
                 <span className="hint">{r.email}{r.phone ? ` · ${r.phone}` : ''}</span>
                 {r.status !== 'pending' ? (
                   <select className="role-select" aria-label={`Role for ${r.full_name}`} value={r.role} onChange={(e) => update(r.id, { role: e.target.value })}>
@@ -131,6 +133,7 @@ export default function Approvals() {
           </form>
         )}
       </Sheet>
+      <MemberCard person={who} onClose={() => setWho(null)} canPardon />
     </section>
   );
 }

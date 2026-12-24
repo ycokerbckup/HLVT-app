@@ -64,6 +64,7 @@ const MAP = [
   [/excuse_not_open/i, 'That request has already been handled.'],
   [/roster_pick_team/i, 'Choose at least one team.'],
   [/row-level security|violates row-level/i, 'You can only assign members of teams you lead.'],
+  [/pardon_not_absent/i, "That person is not marked absent."],
   [/dues_not_set/i, 'Dues rates have not been set yet. Ask the HOD.'],
   [/dues_not_applicable/i, 'Dues do not apply to your account right now.'],
   [/dues_bad_count/i, 'Pick how many months to pay.'],

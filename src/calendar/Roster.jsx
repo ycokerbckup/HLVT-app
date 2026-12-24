@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
+import MemberCard from '../components/MemberCard';
 import Avatar from '../components/Avatar';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
@@ -13,6 +14,7 @@ export default function Roster({ event, canManage, meId }) {
   const [ask, setAsk] = useState(null); // { id, note }
   const [exc, setExc] = useState(null); // { id, reason, by }
   const [isAdmin, setIsAdmin] = useState(false);
+  const [who, setWho] = useState(null);
   const [teams, setTeams] = useState([]);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -113,7 +115,7 @@ export default function Roster({ event, canManage, meId }) {
               <div className="item static pad wrapact" key={r.id}>
                 <Avatar id={r.profile_id} name={r.profile?.full_name} path={r.profile?.avatar_path} me={mine} />
                 <span className="item-main">
-                  <strong>{r.profile?.full_name}{mine && ' (you)'}</strong>
+                  <button type="button" className="name-btn" onClick={() => setWho({ id: r.profile_id, name: r.profile?.full_name, avatar_path: r.profile?.avatar_path })}><strong>{r.profile?.full_name}{mine && ' (you)'}</strong></button>
                   <span className="hint">{[svc(r.session_nos), r.position].filter(Boolean).join(' · ') || 'Serving'}</span>
                   {ex && <span className="hint"><span className="badge soft">{ex.status === 'approved' ? 'Excused' : 'Excuse pending'}</span> {ex.reason}</span>}
                   {open && <span className="hint"><span className="badge">Needs cover</span>{open.note ? ` ${open.note}` : ''}</span>}
@@ -191,6 +193,7 @@ export default function Roster({ event, canManage, meId }) {
         </form>
       )}
       {msg && <p className="msg" role="alert">{msg}</p>}
+      <MemberCard person={who} onClose={() => setWho(null)} />
       {rows && !mineHere && !canManage && rows.length > 0 && null}
     </div>
   );

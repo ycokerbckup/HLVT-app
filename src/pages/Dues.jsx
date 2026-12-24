@@ -7,6 +7,7 @@ import { supabase } from '../supabase';
 import { friendly } from '../errors';
 import PageHead from '../components/PageHead';
 import Sheet from '../components/Sheet';
+import Switch from '../components/Switch';
 import { IconGear } from '../components/icons';
 import DuesChart, { mshort, monthLabel } from '../components/DuesChart';
 
@@ -17,7 +18,8 @@ const endOf = (m) => { const d = new Date(m + 'T12:00:00'); return iso(new Date(
 
 function DuesTracker() {
   const { profile } = useAuth();
-  const isHod = profile.role === 'hod';
+  const isHod = true; // treasurer, HOD and assistant HOD can all configure dues
+  const [ex, setEx] = useState(null); // { roles, waivers, people, pick:'', month:'', reason:'' }
   const [month, setMonth] = useState('all');
   const [rows, setRows] = useState([]);
   const [months, setMonths] = useState([]);
@@ -31,7 +33,7 @@ function DuesTracker() {
     const now = new Date();
     const to = iso(new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 0)));
     const floor = iso(new Date(Date.UTC(now.getFullYear(), now.getMonth() - 35, 1)));
-    const st = await supabase.from('dues_settings').select('member_kobo,leader_kobo,start_month').single();
+    const st = await supabase.from('dues_settings').select('member_kobo,leader_kobo,start_month,exempt_roles').single();
     if (st.error) return setMsg(friendly(st.error));
     const start = String(st.data.start_month);
     const from = start > floor ? start : floor; // all time, up to 36 months back
@@ -58,6 +60,33 @@ function DuesTracker() {
     setBusy(false);
     if (error) return setMsg(friendly(error));
     setSet(null); load();
+  }
+
+  const ROLES = [['assimilation_member', 'Assimilation members'], ['member', 'Members'], ['team_lead', 'Team leads'], ['assistant_hod', 'Assistant HOD'], ['hod', 'HOD']];
+  async function openEx() {
+    setMsg('');
+    const [w, p] = await Promise.all([
+      supabase.from('dues_waivers').select('id,month,reason,profile:profile_id(full_name)').order('created_at', { ascending: false }),
+      supabase.from('profiles').select('id,full_name').in('status', ['active', 'suspended']).order('full_name'),
+    ]);
+    setEx({ roles: cur?.exempt_roles || [], waivers: w.data || [], people: p.data || [], pick: '', month: '', reason: '' });
+  }
+  async function toggleRole(key) {
+    const roles = ex.roles.includes(key) ? ex.roles.filter((r) => r !== key) : [...ex.roles, key];
+    const { error } = await supabase.rpc('set_dues_exempt_roles', { p_roles: roles });
+    if (error) return setMsg(friendly(error));
+    setMsg(''); setEx({ ...ex, roles }); load();
+  }
+  async function spare(e) {
+    e.preventDefault();
+    const { error } = await supabase.rpc('waive_dues', { p_profile: ex.pick, p_month: ex.month ? ex.month + '-01' : null, p_reason: ex.reason });
+    if (error) return setMsg(friendly(error));
+    openEx(); load();
+  }
+  async function unspare(id) {
+    const { error } = await supabase.rpc('unwaive_dues', { p_waiver: id });
+    if (error) return setMsg(friendly(error));
+    openEx(); load();
   }
 
   return (
@@ -91,6 +120,40 @@ function DuesTracker() {
           {!owing.length && <p className="hint pad">{rows.length ? 'Nobody is owing in this period.' : 'Nothing to show yet.'}</p>}
         </div>
       </div>
+      <button className="link-btn" onClick={openEx}>Who is exempt</button>
+      <Sheet open={!!ex} onClose={() => setEx(null)} title="Who is exempt">
+        {ex && (
+          <div className="stack">
+            <p className="label">Does not pay dues</p>
+            <div className="group">
+              {ROLES.map(([k, label]) => (
+                <button type="button" key={k} className="item pad sw-row" onClick={() => toggleRole(k)}>
+                  <span className="item-main"><strong>{label}</strong></span>
+                  <Switch on={ex.roles.includes(k)} label={label} />
+                </button>
+              ))}
+            </div>
+            <p className="label">Spare one person</p>
+            <form className="stack" onSubmit={spare}>
+              <select value={ex.pick} onChange={(e) => setEx({ ...ex, pick: e.target.value })} required aria-label="Person"><option value="">Choose a person...</option>{ex.people.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}</select>
+              <label>Month (leave empty to spare them from all dues)<input type="month" value={ex.month} onChange={(e) => setEx({ ...ex, month: e.target.value })} /></label>
+              <input value={ex.reason} maxLength={200} onChange={(e) => setEx({ ...ex, reason: e.target.value })} placeholder="Reason (optional)" aria-label="Reason" />
+              <button className="btn sm" disabled={!ex.pick}>Spare</button>
+            </form>
+            {ex.waivers.length > 0 && (
+              <div className="group">
+                {ex.waivers.map((w) => (
+                  <div className="item static pad wrapact" key={w.id}>
+                    <span className="item-main"><strong>{w.profile?.full_name}</strong><span className="hint">{w.month ? monthLabel(w.month) : 'All dues'}{w.reason ? ` · ${w.reason}` : ''}</span></span>
+                    <span className="item-actions"><button className="link-btn" onClick={() => unspare(w.id)}>Remove</button></span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {msg && <p className="msg" role="alert">{msg}</p>}
+          </div>
+        )}
+      </Sheet>
       <Sheet open={!!set} onClose={() => setSet(null)} title="Dues rates" footer={<button className="btn" form="dues-form" disabled={busy}>{busy ? 'Saving...' : 'Save'}</button>}>
         {set && (
           <form id="dues-form" className="stack" onSubmit={save}>
@@ -107,9 +170,12 @@ function DuesTracker() {
 }
 
 export default function Dues() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, profile } = useAuth();
+  const [tre, setTre] = useState(null);
+  useEffect(() => { supabase.from('wallet_treasurers').select('profile_id').eq('profile_id', profile.id).then(({ data }) => setTre(!!data?.length)); }, [profile.id]);
   const { ready, enabled } = useDuesEnabled();
   if (!ready) return <div className="stack" aria-busy="true"><div className="skeleton" style={{ height: 120 }} /><div className="skeleton" style={{ height: 80 }} /></div>;
   if (!enabled) return <DuesSoon />;
-  return isAdmin ? <DuesTracker /> : <Navigate to="/wallet" replace />;
+  if (!isAdmin && tre === null) return null;
+  return isAdmin || tre ? <DuesTracker /> : <Navigate to="/wallet" replace />;
 }

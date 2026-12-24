@@ -1,3 +1,4 @@
+import MemberCard from '../components/MemberCard';
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
@@ -9,6 +10,7 @@ export default function Teams() {
   const [teams, setTeams] = useState([]);
   const [people, setPeople] = useState([]);
   const [name, setName] = useState('');
+  const [who, setWho] = useState(null);
   const [msg, setMsg] = useState('');
   const [pick, setPick] = useState({});
 
@@ -58,7 +60,7 @@ export default function Teams() {
               <div className="list">
                 {t.team_members.map((m) => (
                   <div className="list-row" key={m.profile_id}>
-                    <span className="grow">{m.p?.full_name}{m.is_lead && <span className="badge inline-chip">Lead</span>}</span>
+                    <span className="grow"><button type="button" className="name-btn" onClick={() => setWho({ id: m.profile_id, name: m.p?.full_name })}>{m.p?.full_name}</button>{m.is_lead && <span className="badge inline-chip">Lead</span>}</span>
                     <button className="link-btn" onClick={() => setLead(t, m, !m.is_lead)}>{m.is_lead ? 'Remove lead' : 'Make lead'}</button>
                     <button className="icon-btn danger" aria-label={`Remove ${m.p?.full_name}`} onClick={() => run(supabase.from('team_members').delete().eq('team_id', t.id).eq('profile_id', m.profile_id))}><IconTrash /></button>
                   </div>
@@ -78,6 +80,7 @@ export default function Teams() {
           </div>
         );
       })}
+      <MemberCard person={who} onClose={() => setWho(null)} canPardon />
     </section>
   );
 }

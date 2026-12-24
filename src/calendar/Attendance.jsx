@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import Avatar from '../components/Avatar';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
+import MemberCard from '../components/MemberCard';
 import CheckIn, { statusText } from './CheckIn';
 import { fmtTime } from './lib';
 
@@ -23,6 +24,11 @@ export default function Attendance({ event, canManage, meId }) {
   }, [event.id]);
   useEffect(() => { load(); }, [load]);
 
+  const [who, setWho] = useState(null);
+  async function pardon(pid) {
+    const { error } = await supabase.rpc('pardon_absence', { p_event: event.id, p_profile: pid });
+    if (error) setMsg(friendly(error)); else load();
+  }
   async function mark(profileId, status) {
     const { error } = await supabase.rpc('mark_attendance', { p_event: event.id, p_profile: profileId, p_status: status || null });
     if (error) setMsg(friendly(error)); else load();
@@ -48,9 +54,10 @@ export default function Attendance({ event, canManage, meId }) {
               <div className="item static pad" key={r.id}>
                 <Avatar id={r.profile_id} name={r.profile?.full_name} path={r.profile?.avatar_path} />
                 <span className="item-main">
-                  <strong>{r.profile?.full_name}</strong>
+                  <button type="button" className="name-btn" onClick={() => setWho({ id: r.profile_id, name: r.profile?.full_name, avatar_path: r.profile?.avatar_path })}><strong>{r.profile?.full_name}</strong></button>
                   <span className="hint">{rec ? `${rec.checked_in_at ? `${fmtTime(rec.checked_in_at)} · ` : ''}${statusText(rec)}${rec.method === 'manual' ? ' · marked by lead' : ''}` : 'Not checked in'}</span>
                 </span>
+                {rec?.status === 'absent' && <button className="link-btn" onClick={() => pardon(r.profile_id)}>Pardon</button>}
                 <select className="role-select" aria-label={`Mark ${r.profile?.full_name}`} value={rec?.status || ''} onChange={(e) => mark(r.profile_id, e.target.value)}>
                   <option value="">Not marked</option>
                   <option value="on_time">On time</option>
@@ -64,6 +71,7 @@ export default function Attendance({ event, canManage, meId }) {
         </div>
       )}
       {msg && <p className="msg" role="alert">{msg}</p>}
+      <MemberCard person={who} onClose={() => setWho(null)} />
     </div>
   );
 }
