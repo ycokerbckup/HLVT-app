@@ -777,3 +777,13 @@ label.check.sw-label input:focus-visible + .sw { outline: 2px solid var(--accent
 .dot.ok { background: #2f9e5b; } .dot.warn { background: var(--accent); } .dot.bad { background: #d64545; }
 .badge.bad { background: #d6454526; color: #d64545; }
 .name-btn { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; }
+
+/* ---- skills ---- */
+.skills-set { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width: 0; }
+.skills-set legend { padding: 0; font-weight: 600; margin-bottom: 4px; }
+.skill-q { display: grid; gap: 8px; }
+.skill-name { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.skill-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.skill-opts .pill { padding-left: 8px; padding-right: 8px; text-align: center; }
+@media (min-width: 440px) { .skill-opts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pill-sub { display: block; font-weight: 500; font-size: .72rem; opacity: .75; margin-top: 2px; }
