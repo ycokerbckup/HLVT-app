@@ -32,8 +32,11 @@ Staging project: `jqrmmrapkbkjuwtxvnyt`. No production project exists yet. Creat
 - Storage buckets: `avatars` (public, 1 MB), `event-images` (public, 2 MB). The client resizes before upload.
 - Edge functions: `youtube-sync`, `wallet-pay`, `paystack-webhook`.
 - Scheduled jobs (pg_cron): weekly events, event reminders, dues reminders, celebrations, attendance reminders.
-- ### Skills (migration 0038)
+### Skills (migration 0038)
 The HOD and assistant HOD set skill questions. Members answer at sign-up or in their profile. Levels: 0 not yet, 1 learning, 2 confident, 3 strong. Applied to the staging project.
+
+### Tickets, feedback, announcements (0039, 0040)
+The HOD or assistant HOD assigns gear tickets (`assign_ticket`); the assignee can update them. Any member can send feedback, read by the HOD and assistant HOD. Team leads post to their own teams and delete only their own posts; the assistant HOD also deletes leads' posts; the HOD deletes any. Announcements clear 48h after half the audience has read them.
 
 ## 4. Store requirements (checklist)
 **Both stores**

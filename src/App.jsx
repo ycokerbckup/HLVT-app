@@ -19,6 +19,7 @@ const Thread = lazy(() => import('./pages/Thread'));
 const More = lazy(() => import('./pages/More'));
 const Tickets = lazy(() => import('./pages/Tickets'));
 const Skills = lazy(() => import('./pages/Skills'));
+const Feedback = lazy(() => import('./pages/Feedback'));
 const Inventory = lazy(() => import('./pages/Inventory'));
 const Learn = lazy(() => import('./pages/Learn'));
 const Wallet = lazy(() => import('./pages/Wallet'));
@@ -82,7 +83,7 @@ function Shell() {
     supabase.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null).or(`link.eq.${base},link.like.${base}?*`).then(() => {});
   }, [pathname]);
   useEffect(() => { const t = setInterval(refresh, 45000); return () => clearInterval(t); }, [refresh]);
-  const moreOn = ['/more', '/inventory', '/tickets', '/learn', '/wallet', '/dues', '/onboarding', '/teams', '/approvals'].some((p) => pathname.startsWith(p));
+  const moreOn = ['/more', '/inventory', '/tickets', '/feedback', '/learn', '/wallet', '/dues', '/onboarding', '/teams', '/approvals'].some((p) => pathname.startsWith(p));
   if (inThread) return <Suspense fallback={<Loading />}><Thread /></Suspense>;
   return (
     <div className="shell">
@@ -103,6 +104,7 @@ function Shell() {
           <Route path="/more" element={<More />} />
           <Route path="/inventory" element={<Inventory />} />
           <Route path="/tickets" element={<Tickets />} />
+          <Route path="/feedback" element={<Feedback />} />
           <Route path="/skills" element={<Skills />} />
           <Route path="/learn" element={<Learn />} />
           <Route path="/wallet" element={<Wallet />} />

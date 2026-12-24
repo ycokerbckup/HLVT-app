@@ -83,6 +83,7 @@ export default function More() {
           <Row to="/onboarding" icon={<IconCheck />} title="Onboarding" hint="Your getting-started checklist" />
           <Row to="/inventory" icon={<IconGear2 />} title="Gear" hint="Equipment list, check out and return" />
           <Row to="/tickets" icon={<IconTicket />} title="Tickets" hint="Report a problem or ask for a change" />
+          <Row to="/feedback" icon={<IconNews />} title="Feedback" hint="Tell the HOD what is working and what is not" />
         </div>
       </div>
       {isAdmin && (

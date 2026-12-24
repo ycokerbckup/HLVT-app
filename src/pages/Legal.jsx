@@ -14,7 +14,7 @@ function Privacy() {
         <li>Account details: your name, email, phone number and password (stored securely, never readable by us).</li>
         <li>Team details: your join date, birthday (day and month), role, teams, profile picture and attendance records.</li>
         <li>Location, only at the moment you check in to an event, to confirm you are at the venue. We do not track you in the background.</li>
-        <li>Messages and announcements you send. Chats and announcements are deleted automatically after 48 hours, unless a chat message is saved.</li>
+        <li>Messages and announcements you send. Chats are deleted automatically after 48 hours unless saved. Announcements are deleted 48 hours after half of their audience has seen them.</li>
         <li>Payments: dues and gifts are processed by Paystack. We keep the amount, date and reference. We never see or store your card details.</li>
         <li>Tickets you submit, and a device token if you allow push notifications.</li>
       </ul>
@@ -46,7 +46,7 @@ function Terms() {
         <li>Be respectful in chats and announcements. Do not post unlawful, abusive or misleading content.</li>
         <li>Check in only when you are actually present, and use team gear with care.</li>
         <li>Dues and gifts are real payments to the department and are handled by Paystack. Contact the HOD about any payment problem.</li>
-        <li>Chats and announcements are removed automatically after 48 hours, so keep anything important elsewhere.</li>
+        <li>Chats are removed after 48 hours and announcements 48 hours after half their audience has seen them, so keep anything important elsewhere.</li>
         <li>We may update the app and these terms from time to time. Continued use means you accept the changes.</li>
       </ul>
       <p>Questions: <Contact /></p>

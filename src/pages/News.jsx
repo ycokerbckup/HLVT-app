@@ -11,7 +11,8 @@ import { fmtStamp } from '../calendar/lib';
 const PAGE = 15;
 
 export default function News() {
-  const { profile, isAdmin, isHod } = useAuth();
+  const { profile, isAdmin } = useAuth();
+  const [meta, setMeta] = useState({});
   const [rows, setRows] = useState([]);
   const [fresh, setFresh] = useState(new Set());
   const [page, setPage] = useState(0);
@@ -56,6 +57,9 @@ export default function News() {
     if (unread.length)
       await supabase.from('announcement_reads').upsert(unread.map((announcement_id) => ({ announcement_id, profile_id: profile.id })),
         { onConflict: 'announcement_id,profile_id', ignoreDuplicates: true });
+    const { data: info, error: metaError } = await supabase.rpc('announcement_meta', { p_ids: ids });
+    if (metaError) return setMsg(friendly(metaError));
+    setMeta(Object.fromEntries((info || []).map((m) => [m.id, m])));
   }, [page, from, profile.id]);
   useEffect(() => { load(); }, [load]);
 
@@ -77,13 +81,12 @@ export default function News() {
   }
   async function toggleSeen(id) {
     if (seen[id]) return setSeen({ ...seen, [id]: null });
-    const { data, error } = await supabase.from('announcement_reads').select('read_at, who:profile_id(full_name)').eq('announcement_id', id).order('read_at');
+    const { data, error } = await supabase.rpc('announcement_readers', { p_id: id });
     if (error) return setMsg(friendly(error));
     setSeen({ ...seen, [id]: data });
   }
-  const canDelete = (r) => isHod || r.author_id === profile.id;
+  const canDelete = (r) => meta[r.id]?.can_delete;
   const left = (iso) => { const h = Math.ceil((new Date(iso) - Date.now()) / 36e5); return h < 1 ? 'Clears soon' : h < 48 ? `Clears in ${h}h` : `Clears in ${Math.ceil(h / 24)} days`; };
-  const mayManage = (r) => isAdmin || (r.author_id === profile.id && r.team_id);
 
   return (
     <section className="stack-lg">
@@ -110,12 +113,12 @@ export default function News() {
             <p className="body">{r.body}</p>
             <div className="between">
               <p className="hint">{r.kind === 'festive' ? 'HLVT greeting' : r.author?.full_name || 'Admin'} · {fmtStamp(r.created_at)}{r.expires_at ? ` · ${left(r.expires_at)}` : ''}</p>
-              {mayManage(r) && <button className="link-btn" onClick={() => toggleSeen(r.id)}>{seen[r.id] ? 'Hide readers' : 'Seen by'}</button>}
+              {meta[r.id] && <button className="link-btn" onClick={() => toggleSeen(r.id)}>{seen[r.id] ? 'Hide readers' : `Seen by ${meta[r.id].seen} of ${meta[r.id].audience}`}</button>}
             </div>
             {seen[r.id] && (
               <div className="list">
                 <p className="label">{seen[r.id].length} seen</p>
-                {seen[r.id].map((s, i) => <div className="list-row" key={i}><span>{s.who?.full_name}</span><span className="hint">{fmtStamp(s.read_at)}</span></div>)}
+                {seen[r.id].map((s, i) => <div className="list-row" key={i}><span>{s.full_name}</span><span className="hint">{fmtStamp(s.read_at)}</span></div>)}
               </div>
             )}
           </article>
