@@ -3,6 +3,7 @@ import Sheet from './Sheet';
 import Avatar from './Avatar';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
+import { levelLabel } from '../lib/skills';
 
 const LABEL = { on_time: 'On time', late: 'Late', excused: 'Excused', absent: 'Absent', no_record: 'No record', upcoming: 'Upcoming' };
 const DOT = { on_time: 'ok', late: 'warn', excused: 'mute', absent: 'bad', no_record: 'mute' };
@@ -14,14 +15,17 @@ export default function MemberCard({ person, onClose, canPardon }) {
   const [hist, setHist] = useState([]);
   const [msg, setMsg] = useState('');
   const [st, setSt] = useState(null);
+  const [skills, setSkills] = useState([]);
   const [hold, setHold] = useState(null);
   const [busy, setBusy] = useState(false);
   const load = async () => {
-    const [s, h, m] = await Promise.all([
+    const [s, h, m, k] = await Promise.all([
       supabase.rpc('member_summary', { p_profile: person.id }),
       supabase.rpc('attendance_history', { p_profile: person.id, p_limit: 20 }),
       supabase.rpc('member_status', { p_profile: person.id }),
+      supabase.from('member_skills').select('level,param:param_id(name,position)').eq('profile_id', person.id).gt('level', 0),
     ]);
+    setSkills([...(k.data || [])].sort((a, b) => b.level - a.level || (a.param?.position || 0) - (b.param?.position || 0)));
     if (s.error || h.error) return setMsg(friendly(s.error || h.error));
     setMsg(''); setSum(s.data); setHist(h.data || []); setSt(m.error ? null : m.data);
   };
@@ -32,7 +36,7 @@ export default function MemberCard({ person, onClose, canPardon }) {
     if (error) return setMsg(friendly(error));
     setHold(null); load();
   }
-  useEffect(() => { setSum(null); setHist([]); setSt(null); setHold(null); if (person) load(); }, [person?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setSum(null); setHist([]); setSt(null); setSkills([]); setHold(null); if (person) load(); }, [person?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const pardon = async (eventId) => {
     const { error } = await supabase.rpc('pardon_absence', { p_event: eventId, p_profile: person.id });
     if (error) setMsg(friendly(error)); else load();
@@ -45,6 +49,7 @@ export default function MemberCard({ person, onClose, canPardon }) {
             <Avatar id={person.id} name={person.name} path={person.avatar_path} />
             <span className="hint">{sum ? (sum.served ? `Served at ${sum.served} event${sum.served > 1 ? 's' : ''}` : 'No events served yet') : 'Loading...'}</span>
           </div>
+          {skills.length > 0 && <div className="chips" aria-label="Skills">{skills.map((s) => <span className="chip" key={s.param?.name}>{s.param?.name} · {levelLabel(s.level)}</span>)}</div>}
           {st && (
             <div className="stack">
               {st.enabled && <div className="stat"><p className="label">Attendance points</p><strong>{st.points}</strong><span className="hint">Warning at {st.warn_at}, put on hold at {st.suspend_at}</span></div>}
