@@ -84,7 +84,7 @@ export default function Approvals() {
             <div className="item static pad wrapact" key={r.id}>
               <Avatar id={r.id} name={r.full_name} path={r.avatar_path} />
               <span className="item-main">
-                {tab === 'all' && r.status === 'active' ? <button type="button" className="name-btn" onClick={() => setWho({ id: r.id, name: r.full_name, avatar_path: r.avatar_path })}><strong>{r.full_name || 'No name'}</strong></button> : <strong>{r.full_name || 'No name'}</strong>}
+                {tab === 'all' && r.status !== 'pending' ? <button type="button" className="name-btn" onClick={() => setWho({ id: r.id, name: r.full_name, avatar_path: r.avatar_path })}><strong>{r.full_name || 'No name'}</strong></button> : <strong>{r.full_name || 'No name'}</strong>}
                 <span className="hint">{r.email}{r.phone ? ` · ${r.phone}` : ''}</span>
                 {r.status !== 'pending' ? (
                   <select className="role-select" aria-label={`Role for ${r.full_name}`} value={r.role} onChange={(e) => update(r.id, { role: e.target.value })}>
@@ -100,9 +100,9 @@ export default function Approvals() {
                 : <button className="link-btn" onClick={() => { setMsg(''); setUna({ id: r.id, name: r.full_name, from: todayIso(), to: '', note: '' }); }}>Unavailable</button>)}
               {r.status === 'pending' && <button className="btn sm" onClick={() => update(r.id, { status: 'active' })}>Approve</button>}
               {r.status === 'active' && r.role === 'assimilation_member' && <button className="btn sm" onClick={() => update(r.id, { role: 'member' })}>Promote</button>}
-              {r.status === 'active' && r.role !== 'assimilation_member' && <button className="link-btn" onClick={() => update(r.id, { status: 'suspended' })}>Hold</button>}
+              {r.status === 'active' && r.role !== 'assimilation_member' && <button className="link-btn" onClick={() => setWho({ id: r.id, name: r.full_name, avatar_path: r.avatar_path })}>Hold</button>}
               </span>
-              {r.status === 'suspended' && <><span className="badge soft">On hold</span><button className="link-btn" onClick={() => update(r.id, { status: 'active' })}>Restore</button></>}
+              {r.status === 'suspended' && <><span className="badge soft">On hold</span><button className="link-btn" onClick={() => setWho({ id: r.id, name: r.full_name, avatar_path: r.avatar_path })}>Restore</button></>}
             </div>
           ))}
         </div>

@@ -13,15 +13,26 @@ export default function MemberCard({ person, onClose, canPardon }) {
   const [sum, setSum] = useState(null);
   const [hist, setHist] = useState([]);
   const [msg, setMsg] = useState('');
+  const [st, setSt] = useState(null);
+  const [hold, setHold] = useState(null);
+  const [busy, setBusy] = useState(false);
   const load = async () => {
-    const [s, h] = await Promise.all([
+    const [s, h, m] = await Promise.all([
       supabase.rpc('member_summary', { p_profile: person.id }),
       supabase.rpc('attendance_history', { p_profile: person.id, p_limit: 20 }),
+      supabase.rpc('member_status', { p_profile: person.id }),
     ]);
     if (s.error || h.error) return setMsg(friendly(s.error || h.error));
-    setMsg(''); setSum(s.data); setHist(h.data || []);
+    setMsg(''); setSum(s.data); setHist(h.data || []); setSt(m.error ? null : m.data);
   };
-  useEffect(() => { setSum(null); setHist([]); if (person) load(); }, [person?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function setHoldState(on) {
+    setBusy(true); setMsg('');
+    const { error } = on ? await supabase.rpc('suspend_member', { p_profile: person.id, p_reason: hold || null }) : await supabase.rpc('reinstate_member', { p_profile: person.id });
+    setBusy(false);
+    if (error) return setMsg(friendly(error));
+    setHold(null); load();
+  }
+  useEffect(() => { setSum(null); setHist([]); setSt(null); setHold(null); if (person) load(); }, [person?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const pardon = async (eventId) => {
     const { error } = await supabase.rpc('pardon_absence', { p_event: eventId, p_profile: person.id });
     if (error) setMsg(friendly(error)); else load();
@@ -34,6 +45,20 @@ export default function MemberCard({ person, onClose, canPardon }) {
             <Avatar id={person.id} name={person.name} path={person.avatar_path} />
             <span className="hint">{sum ? (sum.served ? `Served at ${sum.served} event${sum.served > 1 ? 's' : ''}` : 'No events served yet') : 'Loading...'}</span>
           </div>
+          {st && (
+            <div className="stack">
+              {st.enabled && <div className="stat"><p className="label">Attendance points</p><strong>{st.points}</strong><span className="hint">Warning at {st.warn_at}, put on hold at {st.suspend_at}</span></div>}
+              {st.status === 'suspended' && <span className="badge soft">On hold</span>}
+              {st.can_suspend && st.status === 'suspended' && <button className="btn ghost" onClick={() => setHoldState(false)} disabled={busy}>{busy ? 'Please wait...' : 'Lift the hold'}</button>}
+              {st.can_suspend && st.status === 'active' && hold === null && <button className="link-btn" onClick={() => setHold('')}>Put on hold</button>}
+              {st.can_suspend && st.status === 'active' && hold !== null && (
+                <div className="stack">
+                  <label>Reason (shown to the member)<textarea rows={2} maxLength={300} value={hold} onChange={(e) => setHold(e.target.value)} /></label>
+                  <div className="row-actions"><button className="btn" onClick={() => setHoldState(true)} disabled={busy}>{busy ? 'Please wait...' : 'Confirm hold'}</button><button className="btn ghost" onClick={() => setHold(null)}>Cancel</button></div>
+                </div>
+              )}
+            </div>
+          )}
           {sum && sum.served > 0 && (
             <>
               <div className="stat-grid">
