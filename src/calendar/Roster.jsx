@@ -11,6 +11,7 @@ export default function Roster({ event, canManage, meId }) {
   const [rows, setRows] = useState(null);
   const [people, setPeople] = useState([]);
   const [add, setAdd] = useState(null); // { profile_id, nos, position }
+  const [skillsBy, setSkillsBy] = useState({});
   const [ask, setAsk] = useState(null); // { id, note }
   const [exc, setExc] = useState(null); // { id, reason, by }
   const [isAdmin, setIsAdmin] = useState(false);
@@ -30,6 +31,14 @@ export default function Roster({ event, canManage, meId }) {
     setRows((data || []).sort((a, b) => (a.session_nos[0] || 0) - (b.session_nos[0] || 0) || (a.profile?.full_name || '').localeCompare(b.profile?.full_name || '')));
   }, [event.id]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    if (!people.length) return;
+    supabase.from('member_skills').select('profile_id,level,param:param_id(name)').gte('level', 2).then(({ data }) => {
+      const by = {};
+      for (const r of [...(data || [])].sort((a, b) => b.level - a.level)) by[r.profile_id] = [...(by[r.profile_id] || []), r.param?.name].filter(Boolean);
+      setSkillsBy(Object.fromEntries(Object.entries(by).map(([k, v]) => [k, v.slice(0, 3).join(' · ')])));
+    });
+  }, [people.length]);
 
   async function openAdd() {
     if (!people.length) {
@@ -169,7 +178,7 @@ export default function Roster({ event, canManage, meId }) {
           )}
           <div>
             <p className="label">{isAdmin ? 'People' : 'People on your teams'}</p>
-            <div className="chips">{people.filter((p) => !onRoster.has(p.id)).map((p) => <button type="button" key={p.id} aria-pressed={add.ids.includes(p.id)} className={add.ids.includes(p.id) ? 'pill on' : 'pill'} onClick={() => pick('ids', p.id)}>{p.full_name}</button>)}</div>
+            <div className="chips">{people.filter((p) => !onRoster.has(p.id)).map((p) => <button type="button" key={p.id} aria-pressed={add.ids.includes(p.id)} className={add.ids.includes(p.id) ? 'pill on' : 'pill'} onClick={() => pick('ids', p.id)}>{p.full_name}{skillsBy[p.id] && <small className="pill-sub">{skillsBy[p.id]}</small>}</button>)}</div>
             {people.length === 0 && <p className="hint">You can only assign members of teams you lead.</p>}
           </div>
           {sessions.length > 0 && (

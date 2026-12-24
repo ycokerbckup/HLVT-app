@@ -90,6 +90,7 @@ export default function More() {
           <div className="section-title"><p className="label">Manage</p></div>
           <div className="group">
             <Row to="/dues" icon={<IconWallet />} title="Dues" hint="Who owes, how much, and the monthly rates" />
+            <Row to="/skills" icon={<IconCheck />} title="Skills" hint="Questions on the sign-up form and in profiles" />
             <Row to="/teams" icon={<IconTeams />} title="Teams" hint="Create teams, set leads, add members" />
             <Row to="/approvals" icon={<IconManage />} title="People" hint="Approve sign-ups, promote, change roles" />
             <button className="item pad" onClick={exportMembers} disabled={busy}>

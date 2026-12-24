@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../supabase';
 import { friendly } from '../errors';
+import SkillPicker from '../components/SkillPicker';
 import { getTheme, setTheme } from '../theme';
 import { IconEye, IconEyeOff, IconSun, IconMoon } from '../components/icons';
 
@@ -65,6 +66,9 @@ export default function AuthPage() {
   const [msg, setMsg] = useState('');
   const [ok, setOk] = useState('');
   const [form, setForm] = useState({ full_name: '', phone: '', email: '', password: '' });
+  const [params, setParams] = useState([]);
+  const [skills, setSkills] = useState({});
+  useEffect(() => { if (mode === 'signup' && params.length === 0) supabase.rpc('signup_skill_params').then(({ data }) => setParams(data || [])); }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const go = (m) => { setMode(m); setMsg(''); setOk(''); };
 
@@ -76,7 +80,7 @@ export default function AuthPage() {
         if (form.full_name.trim().length < 2) throw Object.assign(new Error('Enter your full name.'), { plain: true });
         const { data, error } = await supabase.auth.signUp({
           email: form.email.trim(), password: form.password,
-          options: { data: { full_name: form.full_name.trim(), phone: form.phone.trim() } },
+          options: { data: { full_name: form.full_name.trim(), phone: form.phone.trim(), skills } },
         });
         if (error) throw error;
         if (!data.session) setOk('Account created. Check your email to confirm, then sign in.');
@@ -105,6 +109,12 @@ export default function AuthPage() {
           <>
             <label className="afield"><span>Full name</span><input value={form.full_name} onChange={set('full_name')} autoComplete="name" required /></label>
             <label className="afield"><span>Phone</span><input value={form.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" /></label>
+            {params.length > 0 && (
+              <fieldset className="afield skills-set"><legend>Your skills</legend>
+                <p className="hint">Tap what fits you. You can change this later in your profile.</p>
+                <SkillPicker params={params} value={skills} onChange={setSkills} />
+              </fieldset>
+            )}
           </>
         )}
         <label className="afield"><span>Email</span><input type="email" value={form.email} onChange={set('email')} autoComplete="email" inputMode="email" autoCapitalize="none" required /></label>

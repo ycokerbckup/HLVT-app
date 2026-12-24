@@ -32,6 +32,8 @@ Staging project: `jqrmmrapkbkjuwtxvnyt`. No production project exists yet. Creat
 - Storage buckets: `avatars` (public, 1 MB), `event-images` (public, 2 MB). The client resizes before upload.
 - Edge functions: `youtube-sync`, `wallet-pay`, `paystack-webhook`.
 - Scheduled jobs (pg_cron): weekly events, event reminders, dues reminders, celebrations, attendance reminders.
+- ### Skills (migration 0038)
+The HOD and assistant HOD set skill questions. Members answer at sign-up or in their profile. Levels: 0 not yet, 1 learning, 2 confident, 3 strong. Applied to the staging project.
 
 ## 4. Store requirements (checklist)
 **Both stores**

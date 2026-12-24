@@ -18,6 +18,7 @@ const Chat = lazy(() => import('./pages/Chat'));
 const Thread = lazy(() => import('./pages/Thread'));
 const More = lazy(() => import('./pages/More'));
 const Tickets = lazy(() => import('./pages/Tickets'));
+const Skills = lazy(() => import('./pages/Skills'));
 const Inventory = lazy(() => import('./pages/Inventory'));
 const Learn = lazy(() => import('./pages/Learn'));
 const Wallet = lazy(() => import('./pages/Wallet'));
@@ -28,6 +29,7 @@ const Details = lazy(() => import('./pages/Details'));
 const Tour = lazy(() => import('./components/Tour'));
 const DmOpen = lazy(() => import('./pages/DmOpen'));
 import ProfileEditor from './components/ProfileEditor';
+import SkillsEditor from './components/SkillsEditor';
 import { AvatarFace } from './components/Avatar';
 import { CelebrationProvider } from './celebrate';
 const Onboarding = lazy(() => import('./pages/Onboarding'));
@@ -101,6 +103,7 @@ function Shell() {
           <Route path="/more" element={<More />} />
           <Route path="/inventory" element={<Inventory />} />
           <Route path="/tickets" element={<Tickets />} />
+          <Route path="/skills" element={<Skills />} />
           <Route path="/learn" element={<Learn />} />
           <Route path="/wallet" element={<Wallet />} />
           <Route path="/onboarding" element={<Onboarding />} />
@@ -127,6 +130,7 @@ function Shell() {
           </div>
           <div className="meta"><span className="chip">{ROLE_LABEL[profile.role]}</span></div>
           <ProfileEditor />
+          <SkillsEditor />
           <div className="between">
             <div className="seg" role="group" aria-label="Appearance">
               {[['system', 'Match device', <IconMonitor />], ['light', 'Light', <IconSun />], ['dark', 'Dark', <IconMoon />]].map(([k, v, ic]) => (
