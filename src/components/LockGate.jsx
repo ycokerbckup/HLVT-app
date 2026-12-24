@@ -3,7 +3,7 @@ import { useAuth } from '../auth';
 import { lockEnabled, unlockWithDevice, disableLock } from '../lock';
 import { AuthFrame } from '../pages/Auth';
 
-const RELOCK_AFTER_MS = 30 * 1000;
+const IDLE_LOCK_MS = 15 * 60 * 1000; // lock after 15 minutes without any touch, key press or scroll
 
 export default function LockGate({ children }) {
   const { profile, signOut } = useAuth();
@@ -11,17 +11,26 @@ export default function LockGate({ children }) {
   const [locked, setLocked] = useState(() => !!uid && lockEnabled(uid));
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
-  const hiddenAt = useRef(0);
+  const lastActive = useRef(Date.now());
 
   useEffect(() => {
     if (!uid) return undefined;
-    const onVis = () => {
-      if (document.hidden) { hiddenAt.current = Date.now(); return; }
-      if (lockEnabled(uid) && hiddenAt.current && Date.now() - hiddenAt.current > RELOCK_AFTER_MS) setLocked(true);
-    };
+    const touch = () => { lastActive.current = Date.now(); };
+    const check = () => { if (lockEnabled(uid) && Date.now() - lastActive.current >= IDLE_LOCK_MS) setLocked(true); };
+    const onVis = () => { if (!document.hidden) check(); };
+    const events = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+    events.forEach((e) => window.addEventListener(e, touch, { passive: true, capture: true }));
     document.addEventListener('visibilitychange', onVis);
-    return () => document.removeEventListener('visibilitychange', onVis);
+    const timer = setInterval(check, 30 * 1000);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, touch, { capture: true }));
+      document.removeEventListener('visibilitychange', onVis);
+      clearInterval(timer);
+    };
   }, [uid]);
+
+  // unlocking counts as activity
+  useEffect(() => { if (!locked) lastActive.current = Date.now(); }, [locked]);
 
   if (!locked || !uid) return children;
 
