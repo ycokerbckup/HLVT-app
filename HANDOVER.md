@@ -8,9 +8,16 @@ The store apps are the existing React PWA wrapped with **Capacitor**. One codeba
 - `capacitor.config.json`: app id `org.harvesters.hlvt`, name `HLVT`, `webDir: dist`.
 - `src/native.js`: runs only inside the native shell (status bar, splash, Android back button, push registration helper). The web build never loads these plugins.
 - Scripts: `npm run cap:sync`, `npm run cap:android`, `npm run cap:ios`.
-- Platform folders are not committed yet. Create them once:
-  `npm ci && npx cap add android && npx cap add ios && npm run cap:sync`
-  iOS needs a Mac with Xcode and CocoaPods.
+- Platform projects are committed: `android/` (open in Android Studio) and `ios/App` (open `ios/App/App.xcworkspace` in Xcode on a Mac). Capacitor 9 needs Node 24 or newer.
+- App icon and splash sources are in `assets/`. Regenerate all sizes with `npx capacitor-assets generate --android --ios --iconBackgroundColor '#0b0b0b' --splashBackgroundColor '#0b0b0b' --splashBackgroundColorDark '#0b0b0b'`.
+- After any web change: `npm run cap:sync` (builds the web app and copies it into both projects).
+- Already configured: Android permissions (internet, fine and coarse location, notifications), iOS usage strings (location, camera, photos), app id `org.harvesters.hlvt`, version 1.0 (build 1) on both platforms. Raise `versionCode` in `android/app/build.gradle` and the build number in Xcode for every store upload.
+- The service worker is switched off inside the native apps (`src/main.jsx`). Updates ship through the stores.
+- Not built or tested here: no Android SDK or Mac was available, so no APK/IPA has been produced. The first build, signing and real-device test are the handover developer's first tasks.
+
+### Release steps
+Android: Android Studio > Build > Generate Signed Bundle (AAB) with a new upload keystore. Keep the keystore and passwords outside the repo, enrol in Play App Signing, upload the AAB to an internal test track first.
+iOS: set the team and signing in Xcode, Product > Archive, upload through Organizer, test with TestFlight first.
 
 ## 2. Environment
 Copy `.env.example` to `.env.local`. Build variables:
@@ -43,7 +50,10 @@ Staging project: `jqrmmrapkbkjuwtxvnyt`. No production project exists yet. Creat
 - Target the current required API level. Declare `ACCESS_FINE_LOCATION` and `POST_NOTIFICATIONS`.
 - Upload signing: use Play App Signing.
 
-## 5. Push notifications (device registration built, sender not built)
+## 5. Push notifications
+Browser / Home Screen push works (VAPID, `push-send` edge function, migration 0032). Native push in the store apps is **not wired yet**: `registerPush()` in `src/native.js` is not called anywhere, on purpose. On Android, registering for push without `google-services.json` crashes the app. To finish: create a Firebase project, add `google-services.json` to `android/app`, upload the APNs key to Firebase, call `registerPush` after sign-in with `register_device`, and add the FCM sender below.
+
+### Native push detail (device registration built, sender not built)
 Today notifications live in the `notifications` table and show in the in-app bell. For real push:
 1. Done: table `device_tokens` and RPC `register_device` (migration 0028). The app registers the token after sign-in in the store apps.
 2. Still to do: nothing on the client except testing on a real device.

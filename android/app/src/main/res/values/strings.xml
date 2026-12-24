@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">HLVT</string>
+    <string name="title_activity_main">HLVT</string>
+    <string name="package_name">org.harvesters.hlvt</string>
+    <string name="custom_url_scheme">org.harvesters.hlvt</string>
+</resources>

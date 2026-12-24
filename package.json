@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "cap:sync": "vite build && cap sync",
+    "cap:assets": "capacitor-assets generate --android --ios --iconBackgroundColor '#0b0b0b' --splashBackgroundColor '#0b0b0b' --splashBackgroundColorDark '#0b0b0b'",
     "cap:android": "npm run cap:sync && cap open android",
     "cap:ios": "npm run cap:sync && cap open ios"
   },
@@ -29,7 +30,8 @@
   },
   "devDependencies": {
     "@capacitor/android": "^9.1.1",
-    "@capacitor/cli": "^8.6.3",
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.1",
     "@capacitor/ios": "^9.1.1",
     "@vitejs/plugin-react": "^6.3.1",
     "vite": "^8.4.1",
