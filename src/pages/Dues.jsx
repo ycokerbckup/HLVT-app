@@ -36,7 +36,9 @@ function DuesTracker() {
     const st = await supabase.from('dues_settings').select('member_kobo,leader_kobo,start_month,exempt_roles').single();
     if (st.error) return setMsg(friendly(st.error));
     const start = String(st.data.start_month);
-    const from = start > floor ? start : floor; // all time, up to 36 months back
+    const first = start > floor ? start : floor;
+const from = first > to ? iso(monthStart(now)) : first;
+setCur(st.data);
     const [r, m] = await Promise.all([
       supabase.rpc('dues_report', month === 'all' ? { p_from: from, p_to: to } : { p_from: month, p_to: endOf(month) }),
       supabase.rpc('dues_by_month', { p_from: from, p_to: to }),
